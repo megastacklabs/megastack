@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Megastack",
+    "slug": "megastack",
+    "version": "1.0.0",
+    "scheme": "megastack",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-web-browser",
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

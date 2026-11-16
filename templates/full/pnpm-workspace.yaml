@@ -1,0 +1,20 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# One flat node_modules: Expo (Metro) and Next both work with it.
+nodeLinker: hoisted
+dedupePeers: true
+
+allowBuilds:
+  "@parcel/watcher": true
+  "@swc/core": true
+  esbuild: true
+  # @feature worker
+  msgpackr-extract: true
+  # @end
+  unrs-resolver: true
+  # sharp: its install script only checks the prebuilt binary (the @img/sharp-* packages);
+  # it fails on some CI builders and is not needed.
+  sharp: false
+  msw: false

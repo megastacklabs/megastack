@@ -1,0 +1,49 @@
+{
+  "name": "create-megastack",
+  "version": "0.1.0",
+  "description": "Create a Turborepo + pnpm monorepo: Next.js, Hono, Better Auth, Drizzle, shadcn",
+  "license": "MIT",
+  "author": "Monaf Horany",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/monafHorany/create-megastack.git"
+  },
+  "homepage": "https://github.com/monafHorany/create-megastack#readme",
+  "bugs": "https://github.com/monafHorany/create-megastack/issues",
+  "keywords": [
+    "create",
+    "starter",
+    "monorepo",
+    "turborepo",
+    "nextjs",
+    "hono",
+    "drizzle",
+    "better-auth",
+    "expo",
+    "shadcn"
+  ],
+  "type": "module",
+  "bin": "dist/index.js",
+  "files": [
+    "dist",
+    "templates",
+    "!templates/full/packages/db/drizzle"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "check": "node scripts/check-strip.mjs && node scripts/check-digits.mjs",
+    "matrix": "node scripts/matrix.mjs",
+    "prepublishOnly": "tsc && pnpm check"
+  },
+  "dependencies": {
+    "@clack/prompts": "1.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "typescript": "7.0.2"
+  },
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=24"
+  }
+}

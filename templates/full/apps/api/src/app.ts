@@ -1,0 +1,57 @@
+import { Hono } from "hono"
+import { cors } from "hono/cors"
+import { auth } from "./lib/auth"
+import { CLIENT_IP_HEADER, clientIp } from "./lib/client-ip"
+import { env } from "./lib/env"
+import { todos } from "./routes/todos"
+// @feature roles
+import { admin } from "./routes/admin"
+// @end
+
+const app = new Hono()
+
+// CORS first: it must be registered before the routes it protects, or preflights reach the handler unprotected.
+app.use(
+  "*",
+  cors({
+    origin: [env.WEB_URL],
+    credentials: true,
+    allowHeaders: ["Content-Type", "Authorization"],
+    allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  })
+)
+
+// An API is never meant for search results.
+app.use("*", async (c, next) => {
+  await next()
+  c.header("X-Robots-Tag", "noindex")
+})
+
+// Better Auth owns everything under /api/auth. The visitor's address travels in ONE header the API always sets
+// itself (a client's own copy is overwritten), so the per-IP rate limits count the right person.
+app.on(["GET", "POST"], "/api/auth/*", (c) => {
+  const headers = new Headers(c.req.raw.headers)
+  const ip = clientIp(c)
+  if (ip) headers.set(CLIENT_IP_HEADER, ip)
+  else headers.delete(CLIENT_IP_HEADER)
+  return auth.handler(new Request(c.req.raw, { headers }))
+})
+
+app.get("/health", (c) => c.json({ ok: true }))
+
+// @feature social
+// Which "Continue with…" buttons a client may draw: the providers whose keys are set (a button for another would only fail).
+app.get("/api/v1/auth-providers", (c) => c.json({ providers: Object.keys(auth.options.socialProviders ?? {}) }))
+// @end
+
+// Application routes live under /api/v1. A breaking change to a response shape means /api/v2, never an edit of v1.
+const routes = app
+  .route("/api/v1/todos", todos)
+  // @feature roles
+  .route("/api/v1/admin", admin)
+// @end
+
+/** Lets a client get typed calls with `hc<AppType>()` if you want them. */
+export type AppType = typeof routes
+
+export { app }

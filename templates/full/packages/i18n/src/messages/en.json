@@ -1,0 +1,185 @@
+{
+  "common": {
+    "appName": "Megastack",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "previous": "Previous",
+    "next": "Next",
+    "backToSignIn": "Back to sign in",
+    "language": "Language",
+    "somethingWrong": "Something went wrong"
+  },
+  "meta": {
+    "description": "Next.js, Hono, Drizzle and Better Auth in one Turborepo."
+  },
+  "validation": {
+    "EMAIL_INVALID": "Enter a valid email address",
+    "NAME_REQUIRED": "Enter your name",
+    "NAME_TOO_LONG": "Use 80 characters or fewer",
+    "PASSWORD_REQUIRED": "Enter your password",
+    "PASSWORD_TOO_SHORT": "Use at least {min} characters",
+    "PASSWORD_TOO_LONG": "Use 128 characters or fewer",
+    "TITLE_REQUIRED": "Write something",
+    "TITLE_TOO_LONG": "Use 200 characters or fewer",
+    "NOTHING_TO_CHANGE": "Nothing to change"
+  },
+  "errors": {
+    "NOT_FOUND": "Not found",
+    "FORBIDDEN": "You do not have access to this",
+    "UNAUTHORIZED": "Sign in to continue",
+    "VALIDATION_FAILED": "Some fields are not valid",
+    "UNKNOWN": "Something went wrong"
+  },
+  "auth": {
+    "signIn": {
+      "title": "Sign in",
+      "description": "Use the email and password of your account.",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "forgot": "Forgot your password?",
+      "create": "Create an account",
+      "mismatch": "That email and password do not match.",
+      "confirmFirst": "Confirm your email address first: we sent you a link."
+    },
+    "signUp": {
+      "title": "Create an account",
+      "description": "We will email you to confirm your address.",
+      "name": "Name",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Create account",
+      "submitting": "Creating…",
+      "haveAccount": "Already have an account?",
+      "signInLink": "Sign in",
+      "failed": "We could not create the account. Try again.",
+      "checkEmailTitle": "Check your email",
+      "checkEmailLink": "We sent a link to {email}. Press it to confirm your address and sign in."
+    },
+    "forgot": {
+      "title": "Forgot your password?",
+      "prompt": "We will email you a link to choose a new one.",
+      "sent": "If that address has an account, a link is on its way.",
+      "email": "Email",
+      "submit": "Send the link",
+      "submitting": "Sending…"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "description": "At least {min} characters.",
+      "label": "New password",
+      "submit": "Save the password",
+      "submitting": "Saving…",
+      "expired": "This link has expired or was already used. Ask for a new one.",
+      "invalidTitle": "This link is not valid",
+      "askNew": "Ask for a new one"
+    },
+    "verify": {
+      "pageTitle": "Confirm your email",
+      "title": "Check your email",
+      "sent": "We sent a {length}-digit code to {email}.",
+      "codeLabel": "Code from the email",
+      "confirm": "Confirm",
+      "checking": "Checking…",
+      "wrong": "That code is wrong or has expired. Check the email or ask for a new code.",
+      "tooMany": "Too many attempts. Wait a few minutes and try again.",
+      "sendFailed": "We could not send a code right now. Try again in a minute.",
+      "resendIn": "Send a new code in {seconds}s",
+      "resend": "Send a new code"
+    },
+    "social": {
+      "continue": "Continue with {provider}",
+      "opening": "Opening…",
+      "or": "or"
+    }
+  },
+  "dashboard": {
+    "nav": {
+      "overview": "Overview",
+      "todos": "Todos",
+      "users": "Users",
+      "files": "Files"
+    },
+    "signOut": "Sign out",
+    "overview": {
+      "greeting": "Hello, {name}",
+      "intro": "This is your starting point. Replace this page with your own.",
+      "yourTodos": "Your todos",
+      "openList": "Open the list"
+    },
+    "forbidden": {
+      "title": "You do not have access to this page",
+      "hint": "Ask an admin if you think you should.",
+      "back": "Back to the dashboard"
+    }
+  },
+  "todos": {
+    "title": "Todos",
+    "intro": "A form (react-hook-form + Zod), a table (TanStack Table v9) and the database package the API shares.",
+    "search": "Search todos",
+    "new": "New todo",
+    "add": "Add",
+    "newTitle": "New todo",
+    "newDescription": "What needs doing?",
+    "editTitle": "Edit todo",
+    "editDescription": "Change the title.",
+    "titleLabel": "Title",
+    "columns": {
+      "done": "Done",
+      "title": "Title",
+      "added": "Added",
+      "actions": "Actions"
+    },
+    "emptyAll": "Nothing here yet. Add your first todo.",
+    "emptySearch": "No todo matches \"{q}\".",
+    "summary": "{total, plural, =0 {0 todos} one {# todo} other {# todos}} · page {page} of {last}",
+    "markDone": "Mark \"{title}\" as done",
+    "markNotDone": "Mark \"{title}\" as not done",
+    "editAction": "Edit",
+    "deleteAction": "Delete",
+    "added": "Added",
+    "saved": "Saved",
+    "deleted": "Deleted"
+  },
+  "files": {
+    "title": "Files",
+    "intro": "Pictures go straight from your browser to storage; a background worker then makes web-sized copies.",
+    "dropLabel": "Drag pictures here or click to choose",
+    "dropDescription": "JPEG, PNG, WebP, AVIF or GIF. Up to 10 MB each, 10 at a time.",
+    "dropActive": "Drop to upload",
+    "uploaded": "{count, plural, one {# picture uploaded} other {# pictures uploaded}}",
+    "uploadFailed": "The upload did not work. Check the file and try again.",
+    "empty": "No pictures yet. Drop one above.",
+    "statuses": {
+      "processing": "Processing…",
+      "ready": "Ready",
+      "failed": "Failed"
+    },
+    "size": "{width} × {height}"
+  },
+  "users": {
+    "title": "Users",
+    "intro": "Everyone with an account. Admins can change a role here.",
+    "searchPlaceholder": "Search by email",
+    "searchLabel": "Search users by email",
+    "columns": {
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "joined": "Joined"
+    },
+    "unverified": "unverified",
+    "you": "{role} (you)",
+    "emptyAll": "No users yet.",
+    "emptySearch": "No user matches \"{q}\".",
+    "summary": "{total, plural, =0 {0 users} one {# user} other {# users}} · page {page} of {last}",
+    "roleChanged": "{name} is now {role}",
+    "roleFailed": "The role could not be changed",
+    "roles": {
+      "admin": "admin",
+      "user": "user"
+    }
+  }
+}

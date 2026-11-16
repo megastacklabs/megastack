@@ -1,0 +1,9 @@
+{
+  "extends": "@workspace/typescript-config/node.json",
+  "compilerOptions": {
+    "erasableSyntaxOnly": true,
+    // the api imports @workspace/emails, whose templates are .tsx
+    "jsx": "react-jsx"
+  },
+  "include": ["src/**/*"]
+}
