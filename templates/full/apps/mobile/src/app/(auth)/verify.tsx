@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
+import * as Haptics from "expo-haptics"
 import { useLocalSearchParams, useRouter } from "expo-router"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
 import { asciiDigits } from "@workspace/contracts"
-import { Button, ErrorText, FormField, LinkButton, Screen, Txt } from "@/components/ui"
+import { ErrorText, FormCodeField, LinkButton, Screen, Txt } from "@/components/ui"
 import { authClient } from "@/lib/auth-client"
 import { useI18n } from "@/lib/i18n"
 
@@ -29,6 +30,8 @@ export default function Verify() {
   const router = useRouter()
   const { email, sent } = useLocalSearchParams<{ email: string; sent?: string }>()
   const [message, setMessage] = useState<string | null>(null)
+  // The server refused the last code: the cells turn red until the next digit is typed.
+  const [refused, setRefused] = useState(false)
   const [wait, setWait] = useState(sent ? RESEND_AFTER_SECONDS : 0)
   const { control, handleSubmit, watch, reset, formState } = useForm<CodeForm>({
     resolver: zodResolver(codeForm),
@@ -64,7 +67,10 @@ export default function Verify() {
     // Confirms the address AND signs the person in (autoSignInAfterVerification on the API): the root layout then
     // shows the todos.
     const { error } = await authClient.emailOtp.verifyEmail({ email, otp: values.code })
-    if (!error) return
+    // A haptic goes WITH what the screen shows (the todos appear / the cells turn red), never instead of it.
+    if (!error) return void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
+    setRefused(true)
     reset({ code: "" })
     // 429 is the rate limit, not a wrong code: say so, or the person keeps retyping a good code.
     setMessage(t(error.status === 429 ? "auth.verify.tooMany" : "auth.verify.wrong"))
@@ -72,7 +78,9 @@ export default function Verify() {
 
   // The sixth digit sends the code by itself.
   useEffect(() => {
-    if (code.length === CODE_LENGTH) void submit()
+    if (code.length > 0) setRefused(false)
+    // Not while a check is running: the input stays live then, and one code must not be sent twice.
+    if (code.length === CODE_LENGTH && !formState.isSubmitting) void submit()
     // Only the code decides; `submit` is a new function on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code])
@@ -80,25 +88,19 @@ export default function Verify() {
   return (
     <Screen>
       <Txt>{t("auth.verify.sent", { length: CODE_LENGTH, email })}</Txt>
-      <FormField
+      <FormCodeField
         control={control}
         name="code"
         label={t("auth.verify.codeLabel")}
+        length={CODE_LENGTH}
         transform={onlyDigits}
-        editable={!formState.isSubmitting}
+        invalid={refused}
+        busy={formState.isSubmitting}
         autoFocus
-        keyboardType="number-pad"
-        autoComplete="one-time-code"
-        textContentType="oneTimeCode"
-        // Digits read left to right in every language.
-        style={{ textAlign: "center", letterSpacing: 8, writingDirection: "ltr" }}
       />
       <ErrorText>{message}</ErrorText>
-      <Button
-        title={t(formState.isSubmitting ? "auth.verify.checking" : "auth.verify.confirm")}
-        onPress={() => submit()}
-        disabled={formState.isSubmitting || code.length !== CODE_LENGTH}
-      />
+      {/* No Confirm button: the last digit sends the code (the effect above). This line says it is being checked. */}
+      {formState.isSubmitting ? <Txt style={{ textAlign: "center", color: "#52525b" }}>{t("auth.verify.checking")}</Txt> : null}
       <LinkButton
         title={wait > 0 ? t("auth.verify.resendIn", { seconds: wait }) : t("auth.verify.resend")}
         onPress={send}

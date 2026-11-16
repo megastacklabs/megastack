@@ -13,7 +13,8 @@ import { I18nProvider, useI18n } from "@/lib/i18n"
  * Expo Router is file-based, like the Next.js App Router: every file in src/app is a screen and its path is its
  * address. A folder in (parentheses) is a GROUP: it organises files without adding anything to the address.
  *
- *   src/app/(app)/index.tsx       "/"          the todos, only for a signed-in person
+ *   src/app/index.tsx             "/"          sends the person to the todos or to sign-in
+ *   src/app/(app)/todos.tsx       "/todos"     the todos, only for a signed-in person
  *   src/app/(auth)/sign-in.tsx    "/sign-in"   the screens of a signed-out person (their own Stack: (auth)/_layout.tsx)
  */
 const queryClient = new QueryClient()
@@ -46,8 +47,10 @@ function Screens() {
   if (!ready) return null
   return (
     <Stack screenOptions={{ headerTitleAlign: "center", headerTitleStyle: { fontFamily: fontFamily(rtl, true) } }}>
+      {/* Never protected: the router's fallback, see app/index.tsx. */}
+      <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Protected guard={!!session}>
-        <Stack.Screen name="(app)/index" options={{ title: t("todos.title") }} />
+        <Stack.Screen name="(app)/todos" options={{ title: t("todos.title") }} />
       </Stack.Protected>
       <Stack.Protected guard={!session}>
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />

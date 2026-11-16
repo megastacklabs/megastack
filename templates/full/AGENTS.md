@@ -17,6 +17,12 @@
 - **A field that holds digits folds them with `asciiDigits`** (`packages/contracts/src/digits.ts`) before it checks
   or sends them. An iPhone or a browser with an Arabic keyboard types "٠١٢٣", which fails `\d` and `Number()`: a code
   field that strips non-digits with `\D` threw away every digit typed.
+<!-- @feature social -->
+- **A code is typed one digit per cell**: `InputOTP` on the web (`packages/ui/src/components/input-otp.tsx`) and
+  `CodeInput` / `FormCodeField` on the phone (`apps/mobile/src/components/code-input.tsx`). The cells always run left
+  to right, also in Arabic. There is NO confirm button: the last digit sends the code. After a wrong code the cells
+  turn red, empty, and the cursor is back in the first one.
+<!-- @end -->
 
 ## Web (Next.js 16)
 
@@ -46,6 +52,10 @@
   `rtl ? "right" : "left"`. Use `marginStart` / `paddingEnd`, never left / right.
 - **The root layout waits for the FIRST session answer only.** `if (isPending) return null` on every refetch throws
   the whole navigation away and the person lands on the first screen in the middle of a flow.
+- **`src/app/index.tsx` ("/") must exist and must not be protected.** A sign-in or sign-out removes the screen the
+  person is on, the router then falls back to "/", and without that file it shows "Unmatched Route". It only
+  redirects (to `/todos` or `/sign-in`).
+- Never disable a focused `TextInput` to show "busy": Android moves the keyboard focus to the next button. Dim it.
 - Data goes through TanStack Query hooks (`src/lib/todos.ts`), not `fetch` inside a screen.
 - The script is `start`, not `dev`, on purpose: `pnpm dev` at the root must not open Expo.
 - After you add or move a screen, delete `apps/mobile/.expo` if `tsc` rejects the new route (stale generated types).

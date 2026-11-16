@@ -81,7 +81,6 @@
       "title": "Check your email",
       "sent": "We sent a {length}-digit code to {email}.",
       "codeLabel": "Code from the email",
-      "confirm": "Confirm",
       "checking": "Checking…",
       "wrong": "That code is wrong or has expired. Check the email or ask for a new code.",
       "tooMany": "Too many attempts. Wait a few minutes and try again.",

@@ -6,7 +6,6 @@ import { Controller, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 import { asciiDigits } from "@workspace/contracts"
-import { Button } from "@workspace/ui/components/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@workspace/ui/components/card"
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@workspace/ui/components/input-otp"
 import { Link, useRouter } from "@/i18n/navigation"
@@ -23,6 +22,8 @@ export function VerifyCodeForm({ email, alreadySent }: { email: string; alreadyS
   const common = useTranslations("common")
   const router = useRouter()
   const [message, setMessage] = useState<string | null>(null)
+  // The server refused the last code: the cells stay red until the next digit is typed.
+  const [refused, setRefused] = useState(false)
   const form = useForm<CodeForm>({ resolver: zodResolver(codeForm), defaultValues: { code: "" } })
   const code = form.watch("code")
   const pending = form.formState.isSubmitting
@@ -63,6 +64,7 @@ export function VerifyCodeForm({ email, alreadySent }: { email: string; alreadyS
     // Confirms the address and signs the person in (autoSignInAfterVerification on the API).
     const { error } = await authClient.emailOtp.verifyEmail({ email, otp: values.code })
     if (error) {
+      setRefused(true)
       form.reset({ code: "" })
       // 429 is the rate limit, not a wrong code: say so, or the person keeps retyping a good code.
       setMessage(error.status === 429 ? t("tooMany") : t("wrong"))
@@ -80,7 +82,7 @@ export function VerifyCodeForm({ email, alreadySent }: { email: string; alreadyS
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {/* The digits are always left-to-right, also on a right-to-left page. */}
-        <div dir="ltr" className="self-start">
+        <div dir="ltr" className="w-full">
           <Controller
             control={form.control}
             name="code"
@@ -90,7 +92,10 @@ export function VerifyCodeForm({ email, alreadySent }: { email: string; alreadyS
                 maxLength={CODE_LENGTH}
                 value={field.value}
                 // An Arabic or Persian keyboard types "٠١٢٣": the form keeps 0-9.
-                onChange={(value) => field.onChange(asciiDigits(value))}
+                onChange={(value) => {
+                  setRefused(false)
+                  field.onChange(asciiDigits(value))
+                }}
                 onBlur={field.onBlur}
                 onComplete={() => verify()}
                 disabled={pending}
@@ -98,6 +103,7 @@ export function VerifyCodeForm({ email, alreadySent }: { email: string; alreadyS
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 aria-label={t("codeLabel")}
+                aria-invalid={refused || undefined}
               >
                 <InputOTPGroup>
                   {Array.from({ length: CODE_LENGTH }, (_, i) => (
@@ -113,9 +119,12 @@ export function VerifyCodeForm({ email, alreadySent }: { email: string; alreadyS
             {message}
           </p>
         )}
-        <Button type="button" onClick={() => verify()} disabled={pending || code.length !== CODE_LENGTH}>
-          {pending ? t("checking") : t("confirm")}
-        </Button>
+{/* No Confirm button: the last digit sends the code (onComplete above). */}
+        {pending && (
+          <p role="status" className="text-muted-foreground text-center text-sm">
+            {t("checking")}
+          </p>
+        )}
         <div className="text-muted-foreground flex items-center justify-between text-sm">
           <button type="button" className="underline-offset-4 hover:underline disabled:no-underline disabled:opacity-60" disabled={wait > 0} onClick={send}>
             {wait > 0 ? t("resendIn", { seconds: wait }) : t("resend")}

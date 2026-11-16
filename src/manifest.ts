@@ -54,9 +54,11 @@ export const MANIFEST: Record<FeatureName, FeatureEntry> = {
       "apps/web/components/social-buttons.tsx",
       "apps/web/app/[locale]/(auth)/verify",
       "apps/mobile/src/app/(auth)/verify.tsx",
+      "apps/mobile/src/components/code-input.tsx",
     ],
     json: {
       "packages/ui/package.json": ["dependencies.input-otp"],
+      "apps/mobile/package.json": ["dependencies.react-native-confirmation-code-field", "dependencies.expo-haptics"],
       "packages/i18n/src/messages/en.json": ["auth.verify", "auth.social"],
       "packages/i18n/src/messages/ar.json": ["auth.verify", "auth.social"],
     },

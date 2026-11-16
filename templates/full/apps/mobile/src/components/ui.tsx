@@ -2,6 +2,9 @@ import type { ReactNode } from "react"
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps, type TextProps, type ViewProps } from "react-native"
 import { Controller, type Control, type FieldPath, type FieldValues } from "react-hook-form"
 import { localeNames, locales } from "@workspace/i18n"
+// @feature social
+import { CodeInput } from "@/components/code-input"
+// @end
 import { fontFamily } from "@/lib/fonts"
 import { useI18n } from "@/lib/i18n"
 import { useFieldError } from "@/lib/use-field-error"
@@ -147,3 +150,60 @@ const styles = StyleSheet.create({
   link: { color: "#52525b", textAlign: "center", paddingVertical: 6 },
   languages: { flexDirection: "row", justifyContent: "center", gap: 16 },
 })
+
+// @feature social
+/**
+ * The cell-per-digit code input (`CodeInput`), owned by a react-hook-form form: the label above, the cells, and the
+ * field's translated error underneath. `transform` is where a caller folds Arabic digits and drops anything else.
+ */
+export function FormCodeField<Values extends FieldValues>({
+  control,
+  name,
+  label,
+  length,
+  transform,
+  invalid,
+  busy,
+  autoFocus,
+}: {
+  control: Control<Values>
+  name: FieldPath<Values>
+  label: string
+  length: number
+  transform?: (text: string) => string
+  /** Paint the cells as wrong (a code the server refused), on top of the form's own validation. */
+  invalid?: boolean
+  /** The code is being checked: the cells dim. */
+  busy?: boolean
+  autoFocus?: boolean
+}) {
+  const fieldError = useFieldError()
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field, fieldState }) => {
+        const error = fieldError(fieldState.error)
+        return (
+          <View style={styles.field}>
+            <Txt bold style={styles.label}>
+              {label}
+            </Txt>
+            <CodeInput
+              value={field.value ?? ""}
+              onChangeText={(text) => field.onChange(transform ? transform(text) : text)}
+              onBlur={field.onBlur}
+              length={length}
+              label={label}
+              invalid={invalid || !!error}
+              busy={busy}
+              autoFocus={autoFocus}
+            />
+            {error ? <Txt style={styles.error}>{error}</Txt> : null}
+          </View>
+        )
+      }}
+    />
+  )
+}
+// @end

@@ -16,7 +16,8 @@ function InputOTP({
     <OTPInput
       data-slot="input-otp"
       containerClassName={cn(
-        "cn-input-otp flex items-center has-disabled:opacity-50",
+        // "group/otp": the slots read the state of the real (invisible) input from here.
+        "cn-input-otp group/otp flex w-full items-center has-disabled:opacity-50",
         containerClassName
       )}
       spellCheck={false}
@@ -31,7 +32,7 @@ function InputOTPGroup({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="input-otp-group"
       className={cn(
-        "flex items-center rounded-3xl has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 dark:has-aria-invalid:ring-destructive/40",
+        "flex w-full items-center justify-center gap-1.5 sm:gap-2",
         className
       )}
       {...props}
@@ -54,7 +55,13 @@ function InputOTPSlot({
       data-slot="input-otp-slot"
       data-active={isActive}
       className={cn(
-        "relative flex size-9 items-center justify-center border-y border-e border-input bg-input/50 text-sm transition-all outline-none first:rounded-s-3xl first:border-s last:rounded-e-3xl aria-invalid:border-destructive data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-3 data-[active=true]:ring-ring/30 data-[active=true]:aria-invalid:ring-destructive/20 dark:data-[active=true]:aria-invalid:ring-destructive/40",
+        // One cell per character: separate, large enough to read at a glance, digits in tabular figures.
+        // Square cells that share the row: 48px when there is room, smaller on a narrow phone so six always fit.
+        "relative flex aspect-square max-w-12 min-w-0 flex-1 items-center justify-center rounded-xl border border-input bg-input/50 text-lg font-semibold tabular-nums outline-none transition-[border-color,box-shadow] duration-150 sm:text-xl",
+        // The cell the next character goes into.
+        "data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-3 data-[active=true]:ring-ring/30",
+        // `aria-invalid` on <InputOTP> paints every cell.
+        "group-has-aria-invalid/otp:border-destructive group-has-aria-invalid/otp:data-[active=true]:ring-destructive/20 dark:group-has-aria-invalid/otp:data-[active=true]:ring-destructive/40",
         className
       )}
       {...props}
@@ -62,7 +69,7 @@ function InputOTPSlot({
       {char}
       {hasFakeCaret && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="h-4 w-px animate-caret-blink bg-foreground duration-1000" />
+          <div className="h-5 w-px animate-caret-blink bg-foreground duration-1000 sm:h-6" />
         </div>
       )}
     </div>

@@ -64,7 +64,7 @@ Better Auth 1.7, Drizzle ORM 0.45, Zod 4.6, TanStack Table 9.3, Expo SDK 58, Typ
 | Feature | Name for `--with` | What it adds |
 |---|---|---|
 | Roles and admin | `roles` | Better Auth's admin plugin, a Users page where an admin changes roles, a 403 page, a `make-admin` command, a permission check for API routes and pages |
-| Social sign-in and email codes | `social` | A Google button (shown only when you set the keys) and 6-digit codes by email instead of a confirmation link |
+| Social sign-in and email codes | `social` | A Google button (shown only when you set the keys) and 6-digit codes by email instead of a confirmation link, typed into a cell-per-digit input (web and phone) that confirms on the last digit |
 | Languages and RTL | `i18n` | next-intl with English and Arabic, `/ar/...` addresses, a language switcher, right-to-left layout, the Cairo font for Arabic |
 | Background worker | `worker` | A BullMQ worker in its own process, a `packages/queue` package with typed jobs, and an example job |
 | File uploads | `uploads` | Direct browser-to-storage uploads with signed addresses (any S3-compatible service; RustFS locally), WebP copies made by the worker, a Files page. Needs `worker` |

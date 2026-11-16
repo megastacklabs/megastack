@@ -65,7 +65,11 @@ pnpm --filter ./apps/mobile start          # then press a (Android) or i (iPhone
 
 It has sign-up, sign-in and the same todos as the web app, through the API (`apps/mobile/src/lib/todos.ts` shows
 the TanStack Query pattern to copy). Its forms use react-hook-form with the shared Zod schemas, through `FormField`
-in `src/components/ui.tsx`. Its words come from `packages/i18n`, the same files the web app reads.
+in `src/components/ui.tsx`.
+<!-- @feature social -->
+The email code is typed into six cells (`src/components/code-input.tsx`); the last digit confirms it.
+<!-- @end -->
+Its words come from `packages/i18n`, the same files the web app reads.
 
 - **Finding the API.** In development the app uses the computer that runs Metro. A real build needs
   `EXPO_PUBLIC_API_URL`.
