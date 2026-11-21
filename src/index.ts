@@ -12,6 +12,10 @@ const ALL = Object.keys(MANIFEST) as FeatureName[]
 /** A feature with nothing in its manifest entry is not built yet: never offered, always stripped. */
 const OFFERED = ALL.filter((f) => MANIFEST[f].paths.length > 0)
 const NEVER_COPIED = new Set(["node_modules", ".next", ".turbo", ".expo", "dist", ".env", ".gitignore", "next-env.d.ts"])
+/** Made on this computer, not part of the template: migrations, and the native projects `expo run:ios/android` builds. */
+const NEVER_COPIED_PATHS = new Set(
+  ["packages/db/drizzle", "apps/mobile/ios", "apps/mobile/android"].map((rel) => path.join(...rel.split("/"))),
+)
 const NAME = /^[a-z0-9][a-z0-9-]*$/
 
 function generate(dir: string, name: string, scope: string, on: ReadonlySet<FeatureName>) {
@@ -20,7 +24,7 @@ function generate(dir: string, name: string, scope: string, on: ReadonlySet<Feat
     filter: (src) =>
       !NEVER_COPIED.has(path.basename(src)) &&
       !src.endsWith(".tsbuildinfo") &&
-      path.relative(TEMPLATE, src) !== path.join("packages", "db", "drizzle"),
+      !NEVER_COPIED_PATHS.has(path.relative(TEMPLATE, src)),
   })
   const at = (rel: string) => path.join(dir, rel)
   const off = ALL.filter((f) => !on.has(f)).map((f) => MANIFEST[f])

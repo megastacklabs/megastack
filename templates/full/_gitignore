@@ -33,3 +33,6 @@ npm-debug.log*
 
 # expo
 .expo/
+# the native projects `expo run:ios` / `expo run:android` make from app.json (expo prebuild): never edited, never committed
+apps/mobile/ios/
+apps/mobile/android/

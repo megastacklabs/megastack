@@ -73,7 +73,10 @@ export const MANIFEST: Record<FeatureName, FeatureEntry> = {
       "apps/web/app/layout.tsx",
     ],
     // Applied after the deletes: the CONTENTS of the first folder move into the second, then the first is removed.
-    json: { "apps/mobile/package.json": ["dependencies.@expo-google-fonts/cairo"] },
+    json: {
+      "apps/mobile/package.json": ["dependencies.@expo-google-fonts/cairo"],
+      "apps/mobile/app.json": ["expo.ios.infoPlist.CFBundleLocalizations"],
+    },
     moves: [["apps/web/app/[locale]", "apps/web/app"]],
   },
   uploads: {
@@ -106,9 +109,13 @@ export const MANIFEST: Record<FeatureName, FeatureEntry> = {
   },
   mobile: {
     label: "Mobile app (Expo)",
-    hint: "Expo Router app: sign-in and the todos, through the same API and contracts",
+    hint: "Expo Router app: sign-in, then a native tab bar with the todos and settings, through the same API and contracts",
     paths: ["apps/mobile"],
-    json: { "apps/api/package.json": ["dependencies.@better-auth/expo"] },
+    json: {
+      "apps/api/package.json": ["dependencies.@better-auth/expo"],
+      "packages/i18n/src/messages/en.json": ["mobile"],
+      "packages/i18n/src/messages/ar.json": ["mobile"],
+    },
   },
   worker: {
     label: "Background worker",

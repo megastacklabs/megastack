@@ -1,17 +1,17 @@
 import { FlatList, Pressable, StyleSheet, View } from "react-native"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useQueryClient } from "@tanstack/react-query"
 import { useForm } from "react-hook-form"
 import { todoInput, type TodoInput } from "@workspace/contracts"
-import { Button, ErrorText, FormField, LanguageSwitch, LinkButton, Screen, Txt } from "@/components/ui"
-import { authClient } from "@/lib/auth-client"
+import { Button, ErrorText, FormField, LinkButton, Screen, Txt } from "@/components/ui"
 import { useI18n } from "@/lib/i18n"
 import { useCreateTodo, useDeleteTodo, useTodos, useUpdateTodo } from "@/lib/todos"
 
-/** The same todos the web dashboard shows: the same API, the same validation schema (`todoInput` from contracts). */
+/**
+ * The Todos tab: the same todos the web dashboard shows, through the same API and the same validation schema
+ * (`todoInput` from contracts). The language and signing out are on the Settings tab.
+ */
 export default function Todos() {
   const { t } = useI18n()
-  const queryClient = useQueryClient()
   const todos = useTodos()
   const create = useCreateTodo()
   const update = useUpdateTodo()
@@ -25,12 +25,6 @@ export default function Todos() {
     reset()
     create.mutate(values)
   })
-
-  async function signOut() {
-    await authClient.signOut()
-    // The next person on this phone must not see this person's list.
-    queryClient.clear()
-  }
 
   const failed = todos.isError || create.isError || update.isError || remove.isError
 
@@ -64,8 +58,6 @@ export default function Todos() {
           </View>
         )}
       />
-      <LanguageSwitch />
-      <LinkButton title={t("dashboard.signOut")} onPress={signOut} />
     </Screen>
   )
 }

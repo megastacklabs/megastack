@@ -10,19 +10,29 @@ import { useI18n } from "@/lib/i18n"
 import { useFieldError } from "@/lib/use-field-error"
 
 /**
- * The few building blocks every screen uses. They exist for two reasons: the FONT (see lib/fonts.ts) and the
- * DIRECTION (see lib/i18n.tsx) must be applied to every piece of text, and nobody remembers to do that by hand.
+ * The few building blocks every screen uses. They exist because the FONT (see lib/fonts.ts) must be applied to every
+ * piece of text, and nobody remembers to do that by hand. The DIRECTION needs nothing here: React Native mirrors the
+ * whole app in Arabic (lib/i18n.tsx).
  */
 
-/** The root of a screen. Sets the reading direction for everything inside it. */
+/** The header of every Stack: `<Stack screenOptions={headerOptions(rtl)}>`. iOS's own back button and swipe back. */
+export function headerOptions(rtl: boolean) {
+  return {
+    // iOS 26+ makes the header see-through by default and the screen slides under it.
+    headerTransparent: false,
+    headerTitleAlign: "center" as const,
+    headerTitleStyle: { fontFamily: fontFamily(rtl, true) },
+  }
+}
+
+/** The root of a screen: the padding and the background every screen shares. */
 export function Screen({ style, ...props }: ViewProps) {
-  const { rtl } = useI18n()
-  return <View {...props} style={[styles.screen, { direction: rtl ? "rtl" : "ltr" }, style]} />
+  return <View {...props} style={[styles.screen, style]} />
 }
 
 /**
  * Text in the right font. `bold` instead of `fontWeight` (Android ignores fontWeight with a custom font).
- * `textAlign: "left"` means "the side where reading starts": inside a right-to-left `Screen` it is the right side.
+ * `textAlign: "left"` means "the side where reading starts": in Arabic React Native turns it into the right side.
  */
 export function Txt({ bold, style, ...props }: TextProps & { bold?: boolean }) {
   const { rtl } = useI18n()
@@ -124,7 +134,7 @@ export function ErrorText({ children }: { children: ReactNode }) {
 
 /** One button per OTHER language, named in that language. Draws nothing when the app has one language. */
 export function LanguageSwitch() {
-  const { locale, setLocale } = useI18n()
+  const { locale, setLocale, needsRestart, t } = useI18n()
   return (
     <View style={styles.languages}>
       {locales
@@ -132,6 +142,7 @@ export function LanguageSwitch() {
         .map((other) => (
           <LinkButton key={other} title={localeNames[other] ?? other} onPress={() => setLocale(other)} />
         ))}
+      {needsRestart ? <Txt style={styles.hint}>{t("mobile.restartHint")}</Txt> : null}
     </View>
   )
 }
@@ -148,7 +159,8 @@ const styles = StyleSheet.create({
   buttonText: { color: "#fff", textAlign: "center" },
   disabled: { opacity: 0.5 },
   link: { color: "#52525b", textAlign: "center", paddingVertical: 6 },
-  languages: { flexDirection: "row", justifyContent: "center", gap: 16 },
+  languages: { alignItems: "center", gap: 8 },
+  hint: { color: "#71717a", fontSize: 14, textAlign: "center" },
 })
 
 // @feature social

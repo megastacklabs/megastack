@@ -6,6 +6,12 @@
     "scheme": "megastack",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.example.megastack",
+      "infoPlist": {
+        "CFBundleLocalizations": ["en", "ar"]
+      }
+    },
     "plugins": [
       "expo-router",
       "expo-secure-store",

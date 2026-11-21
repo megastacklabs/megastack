@@ -47,9 +47,19 @@
   use the SwiftUI text field of `@expo/ui` for a code, a phone or any digits: on an iPhone in a right-to-left language
   it draws NOTHING while its text is digits only (the digits appear when the box loses focus).
 - **Never `fontWeight` with a custom font**: Android ignores it. Use `<Txt bold>`, which asks for the bold font by name.
-- **Right-to-left is the `direction` style on `Screen`**, not `I18nManager.forceRTL` (that needs an app restart and
-  does not work in Expo Go). Inside it, `textAlign: "left"` already means "where reading starts": never write
+- **Right-to-left is React Native's own switch** (`src/lib/i18n.tsx`): `I18nManager.forceRTL` mirrors what React
+  Native draws, and on iOS the app's language (`AppleLanguages`, one of the `CFBundleLocalizations` in `app.json`)
+  mirrors what iOS draws: the tab bar, the headers, the back button and the swipe back. Both apply when the app
+  STARTS, so after a change of direction the app asks to be closed and reopened (`needsRestart`). Neither works in
+  Expo Go: check Arabic in a development build (`pnpm --filter ./apps/mobile ios`). No `direction` style and no
+  Expo Router `LocaleProvider` on top of it. `textAlign: "left"` means "where reading starts": never write
   `rtl ? "right" : "left"`. Use `marginStart` / `paddingEnd`, never left / right.
+- **The tab bar is `NativeTabs`** (`src/app/(app)/_layout.tsx`): a tab is a folder with its own Stack, because native
+  tabs draw no header. Every Stack uses `headerOptions(rtl)` from `src/components/ui.tsx`. Icons are SF Symbols (`sf`)
+  and Material Symbols (`md`): no image files.
+- **Native controls come from `@expo/ui`'s universal components** (`Host` around every tree), as on the Settings tab:
+  SwiftUI on iPhone, Jetpack Compose on Android. Check a component's props in its `.d.ts` in `node_modules/@expo/ui`:
+  the API changes with each SDK.
 - **The root layout waits for the FIRST session answer only.** `if (isPending) return null` on every refetch throws
   the whole navigation away and the person lands on the first screen in the middle of a flow.
 - **`src/app/index.tsx` ("/") must exist and must not be protected.** A sign-in or sign-out removes the screen the

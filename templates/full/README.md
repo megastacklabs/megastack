@@ -65,7 +65,8 @@ pnpm --filter ./apps/mobile start          # then press a (Android) or i (iPhone
 
 It has sign-up, sign-in and the same todos as the web app, through the API (`apps/mobile/src/lib/todos.ts` shows
 the TanStack Query pattern to copy). Its forms use react-hook-form with the shared Zod schemas, through `FormField`
-in `src/components/ui.tsx`.
+in `src/components/ui.tsx`. After sign-in, the phone's own bottom tab bar (`NativeTabs`) holds Todos and Settings;
+Settings is drawn with `@expo/ui` (SwiftUI on iPhone, Jetpack Compose on Android).
 <!-- @feature social -->
 The email code is typed into six cells (`src/components/code-input.tsx`); the last digit confirms it.
 <!-- @end -->
@@ -75,8 +76,15 @@ Its words come from `packages/i18n`, the same files the web app reads.
   `EXPO_PUBLIC_API_URL`.
 - **Fonts.** Text goes through `Txt` in `src/components/ui.tsx`, which picks the font. Use its `bold` prop, not
   `fontWeight`: Android ignores `fontWeight` with a custom font.
-- **Before a store build**, add your `android.package` and `ios.bundleIdentifier` to `apps/mobile/app.json`.
-- Tested on Android in Expo Go. iPhone has not been tested yet.
+<!-- @feature i18n -->
+- **Arabic (right to left)** mirrors the whole app, the tab bar and the headers included, once the app is closed and
+  opened again (the app says so). Expo Go cannot show it: use a development build, `pnpm --filter ./apps/mobile ios`
+  (Xcode) or `pnpm --filter ./apps/mobile android`.
+<!-- @end -->
+- **Before a store build**, replace `ios.bundleIdentifier` (`com.example.…`) in `apps/mobile/app.json` with your own
+  and add `android.package`.
+- Tested on the iPhone simulator (iOS 27) in Expo Go and in a development build, and on an iPhone in Expo Go.
+  Android was tested in Expo Go before the tab bar existed.
 <!-- @end -->
 <!-- @feature docker -->
 

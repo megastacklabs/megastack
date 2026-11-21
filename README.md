@@ -69,7 +69,7 @@ Better Auth 1.7, Drizzle ORM 0.45, Zod 4.6, TanStack Table 9.3, Expo SDK 58, Typ
 | Background worker | `worker` | A BullMQ worker in its own process, a `packages/queue` package with typed jobs, and an example job |
 | File uploads | `uploads` | Direct browser-to-storage uploads with signed addresses (any S3-compatible service; RustFS locally), WebP copies made by the worker, a Files page. Needs `worker` |
 | Docker deploy | `docker` | One `Dockerfile` with an image per app, an entrypoint that checks settings and applies migrations under a lock, and a `pnpm release` script. Explained in the project's `deploy/README.md` |
-| Mobile app | `mobile` | An Expo (React Native) app with Expo Router: sign-up, sign-in, and the same todos through the API with TanStack Query; forms with react-hook-form and the shared Zod schemas. With `i18n` it is also in Arabic, right-to-left, with Cairo; other languages use Roboto |
+| Mobile app | `mobile` | An Expo (React Native) app with Expo Router: sign-up, sign-in, then the phone's own bottom tab bar (`NativeTabs`) with the same todos through the API (TanStack Query) and a Settings tab drawn with `@expo/ui` (SwiftUI / Jetpack Compose); forms with react-hook-form and the shared Zod schemas. With `i18n` it is also in Arabic, fully right-to-left after a restart (a development build, not Expo Go), with Cairo; other languages use Roboto |
 
 Features combine freely. The only rule is that `uploads` needs `worker`.
 
@@ -255,7 +255,8 @@ Not automatically. Create a second project with that feature and copy the parts 
 files each feature owns.
 
 **Is the mobile app tested on iPhone?**
-Not yet. It was tested on an Android emulator in Expo Go. It uses no Android-only code, but treat iPhone as untested.
+Yes: on the iPhone simulator (iOS 27) in Expo Go and in a development build, and on an iPhone in Expo Go. Android was
+tested on an emulator in Expo Go before the tab bar was added: treat the Android tab bar and Settings tab as untested.
 
 **Where do I report a problem?**
 Open an issue at https://github.com/monafHorany/create-megastack/issues with the command you ran (including the

@@ -180,5 +180,9 @@
       "admin": "admin",
       "user": "user"
     }
+  },
+  "mobile": {
+    "settings": "Settings",
+    "restartHint": "Close the app and open it again to finish changing the language."
   }
 }

@@ -1,4 +1,7 @@
 // Imported by SUBPATH (".../400Regular"), not from the package root: the root pulls every weight's file into the app.
+// @feature i18n
+import { Platform } from "react-native"
+// @end
 import { Roboto_400Regular } from "@expo-google-fonts/roboto/400Regular"
 import { Roboto_700Bold } from "@expo-google-fonts/roboto/700Bold"
 // @feature i18n
@@ -26,4 +29,16 @@ export function fontFamily(rtl: boolean, bold = false): string {
   if (rtl) return bold ? "Cairo_700Bold" : "Cairo_400Regular"
   // @end
   return bold ? "Roboto_700Bold" : "Roboto_400Regular"
+}
+
+/**
+ * The font for native controls from `@expo/ui` (SwiftUI on iPhone, Jetpack Compose on Android). SwiftUI wants the
+ * font's own PostScript name ("Cairo-Regular"), not the name expo-font gives it ("Cairo_400Regular"); Android takes the
+ * latter. `undefined` = the phone's own font: English native rows look like the phone's own Settings.
+ */
+export function nativeFontFamily(rtl: boolean, bold = false): string | undefined {
+  // @feature i18n
+  if (rtl) return Platform.OS === "ios" ? (bold ? "Cairo-Bold" : "Cairo-Regular") : fontFamily(rtl, bold)
+  // @end
+  return undefined
 }
