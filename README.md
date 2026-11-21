@@ -177,8 +177,8 @@ becomes `.gitignore`, `.env.example` is copied to `.env`, and `pnpm install` and
 ## Working on create-megastack itself
 
 ```bash
-git clone https://github.com/monafHorany/create-megastack.git
-cd create-megastack
+git clone https://github.com/monafHorany/megastack.git
+cd megastack
 pnpm install
 ```
 
@@ -259,7 +259,7 @@ Yes: on the iPhone simulator (iOS 27) in Expo Go and in a development build, and
 tested on an emulator in Expo Go before the tab bar was added: treat the Android tab bar and Settings tab as untested.
 
 **Where do I report a problem?**
-Open an issue at https://github.com/monafHorany/create-megastack/issues with the command you ran (including the
+Open an issue at https://github.com/monafHorany/megastack/issues with the command you ran (including the
 options) and the error.
 
 ## License

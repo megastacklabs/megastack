@@ -6,10 +6,10 @@
   "author": "Monaf Horany",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/monafHorany/create-megastack.git"
+    "url": "git+https://github.com/monafHorany/megastack.git"
   },
-  "homepage": "https://github.com/monafHorany/create-megastack#readme",
-  "bugs": "https://github.com/monafHorany/create-megastack/issues",
+  "homepage": "https://github.com/monafHorany/megastack#readme",
+  "bugs": "https://github.com/monafHorany/megastack/issues",
   "keywords": [
     "create",
     "starter",
