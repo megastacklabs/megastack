@@ -23,7 +23,9 @@
     "shadcn"
   ],
   "type": "module",
-  "bin": "dist/index.js",
+  "bin": {
+    "create-megastack": "dist/index.js"
+  },
   "files": [
     "dist",
     "templates",
