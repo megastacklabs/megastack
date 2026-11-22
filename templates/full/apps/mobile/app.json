@@ -5,12 +5,14 @@
     "version": "1.0.0",
     "scheme": "megastack",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
     "ios": {
       "bundleIdentifier": "com.example.megastack",
       "infoPlist": {
         "CFBundleLocalizations": ["en", "ar"]
       }
+    },
+    "android": {
+      "package": "com.example.megastack"
     },
     "plugins": [
       "expo-router",

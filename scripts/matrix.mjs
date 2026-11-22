@@ -14,7 +14,7 @@ const COMBOS = {
   worker: "worker", // worker without uploads
   uploads: "worker,uploads",
   docker: "docker",
-  mobile: "mobile", // mobile without i18n
+  "mobile-app": "mobile", // mobile without i18n; the "-" proves the app id is made valid
 }
 const STEPS = ["pnpm check-types", "pnpm lint", "pnpm --filter ./apps/web build"]
 
@@ -31,6 +31,13 @@ for (const [name, features] of Object.entries(COMBOS)) {
   let step = "generate"
   try {
     run(`node src/index.ts "${dir}" --with "${features}" --no-git`, root)
+    const appJson = path.join(dir, "apps/mobile/app.json")
+    if (fs.existsSync(appJson)) {
+      step = "android.package"
+      // Expo CLI's ANDROID_PACKAGE_REGEX: expo run:android refuses anything else
+      const { package: pkg } = JSON.parse(fs.readFileSync(appJson, "utf8")).expo.android
+      if (!/^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$/.test(pkg)) throw new Error(pkg)
+    }
     for (step of STEPS) run(step, dir)
     console.log(`ok    ${name}`)
   } catch {

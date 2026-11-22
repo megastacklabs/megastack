@@ -2,7 +2,7 @@
 //   signed out → 401; plain user → 403 on an admin route, and cannot change anyone's role;
 //   after `make-admin` and a NEW sign-in → 200, and the admin can change another person's role.
 import assert from "node:assert/strict"
-import { execFileSync } from "node:child_process"
+import { execSync } from "node:child_process"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { API, WEB, headers, post, signIn, signUpVerified } from "./lib.mjs"
@@ -30,7 +30,8 @@ let res = await post("/api/auth/admin/set-role", { userId: otherSession.id, role
 assert.equal(res.status, 403, "a plain user cannot change a role")
 
 // the shipped command
-execFileSync("pnpm", ["--filter", "@workspace/db", "make-admin", boss], { cwd: TEMPLATE, stdio: "pipe", shell: true })
+// One command string (pnpm is a .cmd on Windows, so it needs a shell); `boss` is an address this script made itself.
+execSync(`pnpm --filter @workspace/db make-admin ${boss}`, { cwd: TEMPLATE, stdio: "pipe" })
 
 const admin = await signIn(boss)
 assert.equal((await count(admin.cookie)).status, 200, "after make-admin and a new sign-in: allowed")

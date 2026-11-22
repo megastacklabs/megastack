@@ -81,10 +81,12 @@ Its words come from `packages/i18n`, the same files the web app reads.
   opened again (the app says so). Expo Go cannot show it: use a development build, `pnpm --filter ./apps/mobile ios`
   (Xcode) or `pnpm --filter ./apps/mobile android`.
 <!-- @end -->
-- **Before a store build**, replace `ios.bundleIdentifier` (`com.example.…`) in `apps/mobile/app.json` with your own
-  and add `android.package`.
+- **Before a store build**, replace `ios.bundleIdentifier` and `android.package` (both `com.example.<name without
+  dashes>`) in `apps/mobile/app.json` with your own.
 - Tested on the iPhone simulator (iOS 27) in Expo Go and in a development build, and on an iPhone in Expo Go.
-  Android was tested in Expo Go before the tab bar existed.
+  Android (emulator, Android 17) was tested in Expo Go and in a development build, Arabic right to left included.
+- **Android emulator + development build**: the app reaches the API at `localhost:3001`, so run
+  `adb reverse tcp:3001 tcp:3001` (again after every restart of adb), or the first screen stays blank.
 <!-- @end -->
 <!-- @feature docker -->
 
@@ -100,6 +102,28 @@ REGISTRY=ghcr.io/you NEXT_PUBLIC_API_URL=https://api.example.com pnpm release
 Every container starts through `deploy/entrypoint.mjs`, which refuses to start while a setting is missing and applies
 the database migrations under a lock. **Read `deploy/README.md`**: it explains each file and walks through a first
 deploy.
+<!-- @end -->
+
+## AI coding tools
+
+`.mcp.json` gives Claude Code the official MCP servers of this stack (other editors keep the same list in their own
+file, e.g. `.cursor/mcp.json`):
+
+| Server | What it knows |
+| --- | --- |
+| `shadcn` | the components and every public registry (`@magicui/...` and others) |
+| `next-devtools` | Next.js docs, and the errors and routes of the running dev server |
+| `better-auth` | the Better Auth docs and examples |
+
+Claude Code asks once before it starts the servers of a project's `.mcp.json`: approve them.
+
+Component registries need no setup: `pnpm exec shadcn add @magicui/marquee` (in `packages/ui`) finds the registry in
+shadcn's public index by itself and writes it into `components.json`.
+<!-- @feature mobile -->
+
+`.claude/settings.json` turns on Expo's official Claude Code plugin: skills for Expo Router, Expo UI and more, and the
+Expo MCP server (run `/mcp` in Claude Code once to sign in to Expo). If Claude Code does not offer to install it, run
+`claude plugin install expo@claude-plugins-official`.
 <!-- @end -->
 <!-- @feature i18n -->
 

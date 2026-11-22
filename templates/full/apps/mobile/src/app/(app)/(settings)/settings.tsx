@@ -3,8 +3,8 @@ import { Button, FieldGroup, Host, Text } from "@expo/ui"
 import { font } from "@expo/ui/swift-ui/modifiers"
 import { useQueryClient } from "@tanstack/react-query"
 // @feature i18n
-import { ListItem, Picker } from "@expo/ui"
-import { localeNames, locales } from "@workspace/i18n"
+import { ListItem } from "@expo/ui"
+import { useLanguageRow } from "@/components/language-row"
 // @end
 import { authClient } from "@/lib/auth-client"
 import { nativeFontFamily } from "@/lib/fonts"
@@ -20,9 +20,12 @@ export default function Settings() {
   // @feature i18n
   const { locale, setLocale, needsRestart } = useI18n()
   // @end
-  const queryClient = useQueryClient()
   const family = nativeFontFamily(rtl)
   const textFont = family ? { fontFamily: family } : {}
+  // @feature i18n
+  const language = useLanguageRow({ locale, setLocale, t, textFont })
+  // @end
+  const queryClient = useQueryClient()
 
   async function signOut() {
     await authClient.signOut()
@@ -36,15 +39,8 @@ export default function Settings() {
       <FieldGroup modifiers={Platform.OS === "ios" && family ? [font({ family, textStyle: "body" })] : undefined}>
         {/* @feature i18n */}
         <FieldGroup.Section>
-          <ListItem
-            trailing={
-              <Picker selectedValue={locale} onValueChange={setLocale} accessibilityLabel={t("common.language")}>
-                {locales.map((each) => (
-                  <Picker.Item key={each} label={localeNames[each] ?? each} value={each} />
-                ))}
-              </Picker>
-            }
-          >
+          {/* iOS: a menu picker in the row; Android: the row opens Material's single-choice menu (components/language-row). */}
+          <ListItem onPress={language.onPress} trailing={language.trailing} supportingText={language.supporting}>
             <Text textStyle={textFont}>{t("common.language")}</Text>
           </ListItem>
           {/* Arabic mirrors the whole app, which React Native and iOS apply only when the app starts again. */}

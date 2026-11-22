@@ -104,7 +104,9 @@ const made = await fetch(`${API}/api/v1/todos`, { method: "POST", headers: heade
 const todo = await made.json()
 let done = false
 for (let i = 0; i < 20 && !done; i++) {
-  const completed = execFileSync("docker", ["exec", "megastack-redis-1", "redis-cli", "zrange", "bull:todo:completed", "0", "-1"], { encoding: "utf8" })
+  // A generated project's container is "<name>-redis-1": set REDIS_CONTAINER for it.
+  const redis = process.env.REDIS_CONTAINER ?? "megastack-redis-1"
+  const completed = execFileSync("docker", ["exec", redis, "redis-cli", "zrange", "bull:todo:completed", "0", "-1"], { encoding: "utf8" })
   done = completed.includes(`todo-${todo.id}`)
   if (!done) await sleep(500)
 }

@@ -122,6 +122,8 @@ my-app/
   compose.yaml   Local Postgres, Redis, Mailpit (and RustFS with uploads)
   .env.example   Every setting, explained
   AGENTS.md      The rules the code follows, and the bug behind each one
+  .mcp.json      Official MCP servers for AI tools: shadcn, Next.js DevTools, Better Auth docs
+  .claude/       Turns on Expo's official Claude Code plugin (skills + Expo MCP)  (mobile)
   README.md      How to run and change this project
 ```
 
@@ -254,9 +256,10 @@ that provides one locally. In production, point the same variables at any S3-com
 Not automatically. Create a second project with that feature and copy the parts across; `src/manifest.ts` lists the
 files each feature owns.
 
-**Is the mobile app tested on iPhone?**
-Yes: on the iPhone simulator (iOS 27) in Expo Go and in a development build, and on an iPhone in Expo Go. Android was
-tested on an emulator in Expo Go before the tab bar was added: treat the Android tab bar and Settings tab as untested.
+**Is the mobile app tested on iPhone and Android?**
+Yes: on the iPhone simulator (iOS 27) in Expo Go and in a development build, and on an iPhone in Expo Go; on the
+Android emulator (Android 17) in Expo Go and in a development build, Arabic right to left included. Not yet on a real
+Android phone (the Arabic keyboard and haptics).
 
 **Where do I report a problem?**
 Open an issue at https://github.com/monafHorany/megastack/issues with the command you ran (including the

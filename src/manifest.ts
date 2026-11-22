@@ -71,10 +71,12 @@ export const MANIFEST: Record<FeatureName, FeatureEntry> = {
       "packages/i18n/src/messages/ar.json",
       "apps/web/components/language-switcher.tsx",
       "apps/web/app/layout.tsx",
+      "apps/mobile/src/components/language-row.tsx",
+      "apps/mobile/src/components/language-row.android.tsx",
     ],
     // Applied after the deletes: the CONTENTS of the first folder move into the second, then the first is removed.
     json: {
-      "apps/mobile/package.json": ["dependencies.@expo-google-fonts/cairo"],
+      "apps/mobile/package.json": ["dependencies.@expo-google-fonts/cairo", "dependencies.@expo/material-symbols"],
       "apps/mobile/app.json": ["expo.ios.infoPlist.CFBundleLocalizations"],
     },
     moves: [["apps/web/app/[locale]", "apps/web/app"]],
@@ -110,7 +112,8 @@ export const MANIFEST: Record<FeatureName, FeatureEntry> = {
   mobile: {
     label: "Mobile app (Expo)",
     hint: "Expo Router app: sign-in, then a native tab bar with the todos and settings, through the same API and contracts",
-    paths: ["apps/mobile"],
+    // .claude/settings.json only turns on Expo's Claude Code plugin (its skills AND the Expo MCP server)
+    paths: ["apps/mobile", ".claude"],
     json: {
       "apps/api/package.json": ["dependencies.@better-auth/expo"],
       "packages/i18n/src/messages/en.json": ["mobile"],

@@ -55,6 +55,8 @@ function generate(dir: string, name: string, scope: string, on: ReadonlySet<Feat
   // 4. markers and placeholders, in every file
   const camel = name.replace(/-+(.)?/g, (_, c: string | undefined) => c?.toUpperCase() ?? "")
   const title = name.split("-").filter(Boolean).map((w) => w[0]!.toUpperCase() + w.slice(1)).join(" ")
+  // app id (ios.bundleIdentifier + android.package): Expo's own rule (getSanitizedPackage) drops "-"; a segment must start with a letter
+  const appId = `com.example.${/^[0-9]/.test(name) ? "app" : ""}${name.replaceAll("-", "")}`
   const known = new Set<string>(ALL)
   for (const entry of fs.readdirSync(dir, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile()) continue
@@ -64,6 +66,7 @@ function generate(dir: string, name: string, scope: string, on: ReadonlySet<Feat
     const next = (text.includes("@feature") ? strip(text, on, known, path.relative(dir, file)) : text)
       .replaceAll("@workspace/", `@${scope}/`)
       .replaceAll("__megastack", `__${camel}`)
+      .replaceAll("com.example.megastack", appId)
       .replaceAll("Megastack", title)
       .replaceAll("megastack", name)
     if (next !== text) fs.writeFileSync(file, next)

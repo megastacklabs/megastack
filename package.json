@@ -1,6 +1,6 @@
 {
   "name": "create-megastack",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Create a Turborepo + pnpm monorepo: Next.js, Hono, Better Auth, Drizzle, shadcn",
   "license": "MIT",
   "author": "Monaf Horany",

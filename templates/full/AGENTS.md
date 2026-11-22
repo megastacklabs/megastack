@@ -34,7 +34,8 @@
 
 ## UI (shadcn on base-ui, in `packages/ui`)
 
-- Add components from `packages/ui` (`pnpm dlx shadcn@latest add <name>`). Then check two things the CLI gets wrong: the
+- Add components from `packages/ui` (`pnpm exec shadcn add <name>`, or `@registry/<name>` from any public registry:
+  the CLI finds it in shadcn's index; the `shadcn` MCP server in `.mcp.json` can search them). Then check two things the CLI gets wrong: the
   component's npm dependency must be in `packages/ui/package.json` (not web's), and a hook it needs must live in
   `packages/ui/src/hooks`.
 - base-ui is not Radix: links and custom triggers use the `render` prop (not `asChild`), and a menu label must sit inside
@@ -59,7 +60,12 @@
   and Material Symbols (`md`): no image files.
 - **Native controls come from `@expo/ui`'s universal components** (`Host` around every tree), as on the Settings tab:
   SwiftUI on iPhone, Jetpack Compose on Android. Check a component's props in its `.d.ts` in `node_modules/@expo/ui`:
-  the API changes with each SDK.
+  the API changes with each SDK. Each platform keeps ITS OWN pattern: a single choice in Settings is a menu picker on
+  iPhone and Material 3's single-choice menu on Android (`SelectableDropdownMenuItem` in a `DropdownMenuPopup`;
+  `src/components/language-row.tsx` / `.android.tsx`). Never the universal `Picker` on Android: it draws a text-field
+  dropdown with no arrow. Android icons come from `@expo/material-symbols` (`import check from
+  "@expo/material-symbols/check.xml"`), Google's own Material Symbols.
+  A `FieldGroup.Section` styles a `ListItem` as its row only when the `ListItem` is a DIRECT child: never wrap it.
 - **The root layout waits for the FIRST session answer only.** `if (isPending) return null` on every refetch throws
   the whole navigation away and the person lands on the first screen in the middle of a flow.
 - **`src/app/index.tsx` ("/") must exist and must not be protected.** A sign-in or sign-out removes the screen the
