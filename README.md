@@ -179,7 +179,7 @@ becomes `.gitignore`, `.env.example` is copied to `.env`, and `pnpm install` and
 ## Working on create-megastack itself
 
 ```bash
-git clone https://github.com/monafHorany/megastack.git
+git clone https://github.com/megastacklabs/megastack.git
 cd megastack
 pnpm install
 ```
@@ -262,7 +262,7 @@ Android emulator (Android 17) in Expo Go and in a development build, Arabic righ
 Android phone (the Arabic keyboard and haptics).
 
 **Where do I report a problem?**
-Open an issue at https://github.com/monafHorany/megastack/issues with the command you ran (including the
+Open an issue at https://github.com/megastacklabs/megastack/issues with the command you ran (including the
 options) and the error.
 
 ## License
