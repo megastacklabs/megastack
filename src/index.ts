@@ -52,6 +52,7 @@ function generate(dir: string, name: string, scope: string, on: ReadonlySet<Feat
     for (const child of fs.readdirSync(at(from))) fs.renameSync(path.join(at(from), child), path.join(at(to), child))
     fs.rmdirSync(at(from))
   }
+  for (const f of on) for (const [from, to] of MANIFEST[f].installs ?? []) fs.renameSync(at(from), at(to))
   // 4. markers and placeholders, in every file
   const camel = name.replace(/-+(.)?/g, (_, c: string | undefined) => c?.toUpperCase() ?? "")
   const title = name.split("-").filter(Boolean).map((w) => w[0]!.toUpperCase() + w.slice(1)).join(" ")

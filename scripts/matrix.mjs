@@ -7,13 +7,14 @@ import path from "node:path"
 const root = path.join(import.meta.dirname, "..")
 const COMBOS = {
   minimal: "",
-  full: "roles,social,i18n,worker,uploads,docker,mobile",
+  full: "roles,social,i18n,worker,uploads,docker,mobile,search",
   roles: "roles",
   social: "social",
   i18n: "i18n",
   worker: "worker", // worker without uploads
   uploads: "worker,uploads",
   docker: "docker",
+  search: "search", // search without i18n
   "mobile-app": "mobile", // mobile without i18n; the "-" proves the app id is made valid
 }
 const STEPS = ["pnpm check-types", "pnpm lint", "pnpm --filter ./apps/web build"]

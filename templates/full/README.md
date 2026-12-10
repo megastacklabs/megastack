@@ -8,7 +8,7 @@ the TypeScript config shared between the apps.
 
 ```bash
 docker compose up -d          # Postgres, Redis, a fake mail server (Mailpit)
-pnpm db:generate              # writes the first migration from packages/db/src/schema
+pnpm db:generate              # writes a migration from packages/db/src/schema
 pnpm db:migrate               # applies it
 pnpm dev                      # starts everything
 ```
@@ -24,6 +24,14 @@ pnpm dev                      # starts everything
 
 Sign up at `/signup`. The confirmation email appears in Mailpit.
 
+<!-- @feature search -->
+**Try the product search:** run `pnpm --filter @workspace/db seed-products` (16 sample products), then open
+**Products** in the sidebar. It finds half words ("keyb"), other forms of a word ("chargers"), part of a code and
+small typos ("hedphones"). How it works, and what to know before you change it: `AGENTS.md`.
+<!-- @end -->
+
+Dates and times are shown in `Europe/Istanbul` time: change `timeZone` in `packages/i18n/src/config.ts`.
+
 If a port is taken on your machine, set another one for the container and use the same number in `.env`:
 `POSTGRES_PORT=15432 REDIS_PORT=16379 docker compose up -d`.
 
@@ -31,7 +39,7 @@ If a port is taken on your machine, set another one for the container and use th
 
 ```
 apps/
-  web/         Next.js 16: sign-in, a dashboard, an example form and table
+  web/         Next.js 16: sign-in, a dashboard, an example form and table (sorted and searched by Postgres)
   api/         Hono + Better Auth: /api/auth/*, /api/v1/*
 <!-- @feature worker -->
   worker/      BullMQ worker (its own process)

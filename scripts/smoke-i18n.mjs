@@ -37,6 +37,10 @@ for (const [want, expect] of steps) {
   assert.match(en, expect.en, `English plural for ${want}`)
 }
 
+// full-text search reads Arabic as Arabic: "الكتب" (the books) finds "كتب" (books)
+await fetch(`${API}/api/v1/todos`, { method: "POST", headers: headers(cookie), body: JSON.stringify({ title: "كتب جديدة" }) })
+assert.match((await page(`/ar/dashboard/todos?q=${encodeURIComponent("الكتب")}`)).html, /كتب جديدة/, "Arabic full-text search")
+
 // the sign-in page speaks the language of its address
 const login = await fetch(`${WEB}/ar/login`)
 assert.match(await login.text(), /تسجيل الدخول/, "Arabic sign-in page")

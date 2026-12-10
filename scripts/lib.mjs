@@ -6,6 +6,11 @@ export const API = process.env.API ?? "http://localhost:3001"
 export const WEB = process.env.WEB ?? "http://localhost:3000"
 export const MAILPIT = process.env.MAILPIT ?? "http://localhost:8025"
 export const PASSWORD = "correct-horse-battery"
+/** Node and the web server do not always agree on which kind of space sits before "PM". */
+export const spaces = (text) => text.replace(/[  ]/g, " ")
+const when = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Istanbul" })
+/** A date cell of a table in English: date AND time, in the project's time zone ("Dec 11, 2026, 3:05 PM"). */
+export const dateCell = (value) => `>${spaces(when.format(new Date(value)))}<`
 
 export const headers = (cookie) => ({ "content-type": "application/json", origin: WEB, ...(cookie ? { cookie } : {}) })
 export const cookieOf = (res) => res.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ")

@@ -1,4 +1,7 @@
 import { LayoutDashboard, ListChecks, Users, type LucideIcon } from "lucide-react"
+// @feature search
+import { PackageSearch } from "lucide-react"
+// @end
 // @feature uploads
 import { ImageIcon } from "lucide-react"
 // @end
@@ -24,6 +27,9 @@ export type NavItem = {
 export const NAV: NavItem[] = [
   { href: "/dashboard", key: "overview", icon: LayoutDashboard },
   { href: "/dashboard/todos", key: "todos", icon: ListChecks },
+  // @feature search
+  { href: "/dashboard/products", key: "products", icon: PackageSearch },
+  // @end
   // @feature uploads
   { href: "/dashboard/files", key: "files", icon: ImageIcon },
   // @end

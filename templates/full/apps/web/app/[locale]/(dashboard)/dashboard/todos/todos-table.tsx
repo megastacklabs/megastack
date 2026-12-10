@@ -3,29 +3,28 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react"
 import { useSearchParams } from "next/navigation"
 import { useFormatter, useTranslations } from "next-intl"
-import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table"
-import { ArrowDown, ArrowUp, ArrowUpDown, Pencil, Plus, Search, Trash2 } from "lucide-react"
+import { createColumnHelper, useTable } from "@tanstack/react-table"
+import { Pencil, Plus, Search, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import type { Todo, TodoListQuery } from "@workspace/contracts"
 import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
-import { Input } from "@workspace/ui/components/input"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@workspace/ui/components/input-group"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@workspace/ui/components/table"
 import { cn } from "@workspace/ui/lib/utils"
+import { DataTablePagination, features, serverPagination } from "@/components/data-table-pagination"
+import { SortHeader } from "@/components/sort-header"
 import { usePathname, useRouter } from "@/i18n/navigation"
 import { deleteTodoAction, updateTodoAction } from "./actions"
 import { TodoDialog } from "./todo-dialog"
 
 const SEARCH_DEBOUNCE_MS = 300
-// TanStack Table v9 is opt-in per feature. Sorting, search and paging happen in Postgres (the URL is the state),
-// so the table needs none of its row-model features: it only draws the page it is given.
-const features = tableFeatures({})
+// Sorting, search and paging happen in Postgres (the URL is the state): the table only draws the page it is given.
 
 type Props = { todos: Todo[]; total: number; query: TodoListQuery }
 
 export function TodosTable({ todos, total, query }: Props) {
   const t = useTranslations("todos")
-  const common = useTranslations("common")
   const errorsT = useTranslations("errors")
   const format = useFormatter()
   const router = useRouter()
@@ -85,21 +84,9 @@ export function TodosTable({ todos, total, query }: Props) {
   )
 
   const sortHeader = useCallback(
-    (key: TodoListQuery["sort"], label: string) => {
-      const active = query.sort === key
-      const Icon = !active ? ArrowUpDown : query.dir === "asc" ? ArrowUp : ArrowDown
-      return (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="-ms-2.5"
-          onClick={() => push({ sort: key, dir: active && query.dir === "asc" ? "desc" : "asc" })}
-        >
-          {label}
-          <Icon className="size-3.5" aria-hidden />
-        </Button>
-      )
-    },
+    (key: TodoListQuery["sort"], label: string) => (
+      <SortHeader label={label} active={query.sort === key} dir={query.dir} onSort={(dir) => push({ sort: key, dir })} />
+    ),
     [push, query.dir, query.sort]
   )
 
@@ -125,7 +112,9 @@ export function TodosTable({ todos, total, query }: Props) {
       col.accessor("createdAt", {
         header: () => sortHeader("createdAt", t("columns.added")),
         cell: ({ getValue }) => (
-          <span className="text-muted-foreground tabular-nums">{format.dateTime(new Date(getValue()), { dateStyle: "medium" })}</span>
+          <span className="text-muted-foreground tabular-nums">
+            {format.dateTime(new Date(getValue()), { dateStyle: "medium", timeStyle: "short" })}
+          </span>
         ),
       }),
       col.display({
@@ -145,24 +134,31 @@ export function TodosTable({ todos, total, query }: Props) {
     ])
   }, [format, remove, sortHeader, t, toggle])
 
-  const table = useTable({ features, columns, data: todos, getRowId: (row) => row.id })
+  const table = useTable({
+    features,
+    columns,
+    data: todos,
+    getRowId: (row) => row.id,
+    ...serverPagination(query, total, push),
+  })
 
   const lastPage = Math.max(1, Math.ceil(total / query.pageSize))
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <div className="relative w-full sm:max-w-xs">
-          <Search className="text-muted-foreground pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2" aria-hidden />
-          <Input
+        <InputGroup className="sm:max-w-xs">
+          <InputGroupInput
             type="search"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder={t("search")}
             aria-label={t("search")}
-            className="ps-8"
           />
-        </div>
+          <InputGroupAddon>
+            <Search aria-hidden />
+          </InputGroupAddon>
+        </InputGroup>
         <Button onClick={() => setEditing("new")}>
           <Plus />
           {t("new")}
@@ -204,17 +200,7 @@ export function TodosTable({ todos, total, query }: Props) {
         </Table>
       </div>
 
-      <div className="flex items-center justify-between text-sm">
-        <span className="text-muted-foreground tabular-nums">{t("summary", { total, page: query.page, last: lastPage })}</span>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" disabled={query.page <= 1} onClick={() => push({ page: String(query.page - 1) })}>
-            {common("previous")}
-          </Button>
-          <Button variant="outline" size="sm" disabled={query.page >= lastPage} onClick={() => push({ page: String(query.page + 1) })}>
-            {common("next")}
-          </Button>
-        </div>
-      </div>
+      <DataTablePagination table={table} summary={t("summary", { total, page: query.page, last: lastPage })} />
 
       <TodoDialog
         open={editing !== null}

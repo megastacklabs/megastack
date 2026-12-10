@@ -5,7 +5,7 @@ import assert from "node:assert/strict"
 import { execSync } from "node:child_process"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
-import { API, WEB, headers, post, signIn, signUpVerified } from "./lib.mjs"
+import { API, PASSWORD, WEB, dateCell, headers, post, signIn, signUpVerified, spaces } from "./lib.mjs"
 
 const TEMPLATE = process.env.TEMPLATE_DIR ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../templates/full")
 const run = Date.now()
@@ -48,5 +48,24 @@ assert.equal((await res.json()).users[0].role, "admin")
 // a made-up role is refused by Better Auth, not stored
 res = await post("/api/auth/admin/set-role", { userId: otherSession.id, role: "superuser" }, admin.cookie)
 assert.ok(res.status >= 400, "an unknown role is refused")
+
+// the Users table: full-text search on the name, part of an email, sorting on a column, date AND time
+const zed = `zed-${run}@example.com`
+res = await post("/api/auth/sign-up/email", { name: "zed quillon", email: zed, password: PASSWORD })
+assert.equal(res.status, 200)
+const joined = (await res.json()).user.createdAt
+const table = async (query) => {
+  const html = await (await fetch(`${WEB}/dashboard/users?${query}`, { headers: { cookie: admin.cookie } })).text()
+  return html.slice(html.indexOf("<table"), html.indexOf("</table>"))
+}
+let rows = await table("q=quillon%20zed")
+assert.ok(rows.includes(zed), "words of a name, in any order")
+assert.ok(!rows.includes(other), "only the match")
+assert.ok((await table(`q=zed-${run}`)).includes(zed), "part of an email")
+rows = await table(`q=${run}&sort=name&dir=asc`)
+assert.ok(rows.indexOf(boss) < rows.indexOf(other) && rows.indexOf(other) < rows.indexOf(zed), "sorted by name")
+assert.ok(spaces(rows).includes(dateCell(joined)), "date and time")
+rows = await table(`q=${run}&sort=name&dir=asc&pageSize=2`)
+assert.ok(rows.includes(boss) && rows.includes(other) && !rows.includes(zed), "2 rows to a page")
 
 console.log("smoke-roles: all checks passed")

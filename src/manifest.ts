@@ -6,7 +6,7 @@
  * Lines shared with other features are wrapped in `@feature <name>` ... `@end` markers inside the file itself
  * (see strip.ts); the marker lines are always deleted, the lines between them only when the feature is off.
  */
-export type FeatureName = "roles" | "social" | "i18n" | "uploads" | "docker" | "mobile" | "worker"
+export type FeatureName = "roles" | "social" | "i18n" | "uploads" | "docker" | "mobile" | "worker" | "search"
 
 export type FeatureEntry = {
   /** Shown in the prompt. */
@@ -20,6 +20,8 @@ export type FeatureEntry = {
   json?: Record<string, (string | string[])[]>
   /** [from, to] pairs, applied after `paths`: the contents of `from` move into `to`, then `from` is removed. */
   moves?: [string, string][]
+  /** [from, to] pairs, renamed when the feature is ON: for what the template cannot keep at its real address. */
+  installs?: [string, string][]
   /** Features that must be on for this one to make sense (the prompt enforces it). */
   requires?: FeatureName[]
 }
@@ -35,9 +37,10 @@ export const MANIFEST: Record<FeatureName, FeatureEntry> = {
       "apps/api/src/routes/admin.ts",
       "apps/web/app/[locale]/forbidden.tsx",
       "apps/web/app/[locale]/(dashboard)/dashboard/users",
+      "packages/db/src/queries/users.ts",
     ],
     json: {
-      "packages/db/package.json": ["scripts.make-admin"],
+      "packages/db/package.json": ["scripts.make-admin", ["exports", "./queries/users"]],
       // the Users page, its menu entry and the 403 page have no words left to show
       "packages/i18n/src/messages/en.json": ["users", "dashboard.nav.users", "dashboard.forbidden"],
       "packages/i18n/src/messages/ar.json": ["users", "dashboard.nav.users", "dashboard.forbidden"],
@@ -128,5 +131,33 @@ export const MANIFEST: Record<FeatureName, FeatureEntry> = {
       "apps/web/package.json": ["dependencies.@workspace/queue"],
       "apps/api/package.json": ["dependencies.@workspace/queue"],
     },
+  },
+  search: {
+    label: "Product search",
+    hint: "Suggestions while typing, typo tolerance, ranked full-text search (pg_trgm), sample products",
+    paths: [
+      "packages/db/search-migration",
+      "packages/db/src/schema/product.ts",
+      "packages/db/src/queries/products.ts",
+      "packages/db/scripts/seed-products.ts",
+      "packages/contracts/src/search.ts",
+      // shadcn and ReUI registry components only the Products page uses
+      "packages/ui/src/components/reui",
+      "packages/ui/src/components/scroll-area.tsx",
+      "packages/ui/src/components/alert.tsx",
+      "packages/ui/src/components/empty.tsx",
+      "packages/ui/src/components/item.tsx",
+      "packages/ui/src/components/pagination.tsx",
+      "apps/web/app/api/products",
+      "apps/web/app/[locale]/(dashboard)/dashboard/products",
+    ],
+    json: {
+      "packages/db/package.json": ["scripts.seed-products", ["exports", "./queries/products"]],
+      "packages/i18n/src/messages/en.json": ["products", "dashboard.nav.products"],
+      "packages/i18n/src/messages/ar.json": ["products", "dashboard.nav.products"],
+    },
+    // The one migration drizzle-kit cannot write (it turns pg_trgm on). The template's own `drizzle` folder is never
+    // copied (it holds this computer's migrations), so it waits next to it.
+    installs: [["packages/db/search-migration", "packages/db/drizzle"]],
   },
 }

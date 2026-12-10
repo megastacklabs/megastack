@@ -3,7 +3,7 @@
 // Checks: the guard, the todos list for the right person only, server-side search, sort and paging, the front door.
 // What this cannot see (needs a browser): the react-hook-form dialog, the table's clicks, the sidebar.
 import assert from "node:assert/strict"
-import { API, WEB, headers, signIn, signUpVerified } from "./lib.mjs"
+import { API, WEB, dateCell, headers, signIn, signUpVerified, spaces } from "./lib.mjs"
 
 const run = Date.now()
 const account = async (label) => (await signIn((await signUpVerified(label, run)).email)).cookie
@@ -47,15 +47,28 @@ assert.match(html, /Zz-Apple/)
 assert.match(html, /Zz-Banana/)
 assert.doesNotMatch(html, /Zz-Nectarine/)
 
+// shadcn's table pagination: a rows-per-page choice, applied by the server
+assert.match(html, /data-slot="select-trigger"/, "the table has a rows-per-page select")
+html = await (await page(ann, "/dashboard/todos?pageSize=20")).text()
+assert.match(html, /Zz-Apple/)
+assert.match(html, /page 1 of 1/)
+
 // sorted by title ascending
 html = await (await page(ann, "/dashboard/todos?sort=title&dir=asc")).text()
 assert.ok(html.indexOf("Zz-Apple") < html.indexOf("Zz-Cherry"), "title ascending")
 
-// search
-html = await (await page(ann, "/dashboard/todos?q=ber")).text()
-assert.match(html, /Zz-Elderberry/)
+// search is PostgreSQL full text: whole words, in any order and any form ("charger" finds "chargers")
+const created = await (await add(ann, "Zz-Order two phone chargers")).json()
+html = await (await page(ann, "/dashboard/todos?q=charger%20phone")).text()
+assert.match(html, /two phone chargers/)
 assert.doesNotMatch(html, /Zz-Banana/)
 assert.match(html, /1 todo/)
+assert.match(await (await page(ann, "/dashboard/todos?q=elderberry")).text(), /Zz-Elderberry/)
+assert.doesNotMatch(await (await page(ann, "/dashboard/todos?q=ber")).text(), /Zz-Elderberry/, "a piece of a word is not a word")
+
+// the date column shows the date AND the time
+html = await (await page(ann, "/dashboard/todos?q=charger")).text()
+assert.ok(spaces(html).includes(dateCell(created.createdAt)), "date and time in the table")
 
 // nonsense in the address bar falls back to the defaults instead of a 500
 res = await page(ann, "/dashboard/todos?page=abc&sort=drop-table&pageSize=-5")

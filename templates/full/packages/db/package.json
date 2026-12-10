@@ -9,14 +9,17 @@
     ".": "./src/index.ts",
     "./schema": "./src/schema/index.ts",
     "./queries/todos": "./src/queries/todos.ts",
-    "./queries/media": "./src/queries/media.ts"
+    "./queries/media": "./src/queries/media.ts",
+    "./queries/users": "./src/queries/users.ts",
+    "./queries/products": "./src/queries/products.ts"
   },
   "scripts": {
     "check-types": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "make-admin": "tsx --env-file-if-exists=../../.env scripts/make-admin.ts"
+    "make-admin": "tsx --env-file-if-exists=../../.env scripts/make-admin.ts",
+    "seed-products": "tsx --env-file-if-exists=../../.env scripts/seed-products.ts"
   },
   "dependencies": {
     "drizzle-orm": "0.45.4",

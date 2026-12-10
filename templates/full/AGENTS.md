@@ -1,5 +1,18 @@
 # Rules of this repo (each one is here because of a real bug)
 
+## HARD RULE: shadcn first, no custom component before checking
+
+Before you build a UI component, or keep a hand-made one you are changing:
+
+1. **Check shadcn**: the list at ui.shadcn.com/docs/components, and `pnpm exec shadcn search @shadcn -q <word>` from
+   `packages/ui`. It may go by another name: page buttons are `Pagination`, "nothing here" is `Empty`, a notice is
+   `Alert`, a list row is `Item`, an icon inside a field is `InputGroup`, a list of suggestions is `Combobox`.
+2. **Then well-known shadcn registries** (`@reui/...`, `@magicui/...` and others).
+3. **Write your own only when none of them fits**, and say what you checked and why it does not fit BEFORE you write it.
+
+Suggestion boxes: `Combobox` is for picking one item from a list and does not accept free text. A search box where
+any text may be typed is an `Autocomplete`, which shadcn itself does not have: use `@reui/autocomplete`.
+
 ## Structure
 
 - `packages/db` is the ONE database package. Web and API both call its queries (`packages/db/src/queries`); never write
@@ -22,6 +35,45 @@
   `CodeInput` / `FormCodeField` on the phone (`apps/mobile/src/components/code-input.tsx`). The cells always run left
   to right, also in Arabic. There is NO confirm button: the last digit sends the code. After a wrong code the cells
   turn red, empty, and the cursor is back in the first one.
+<!-- @end -->
+
+## Data tables, search and dates
+
+- **Every data table pages, sorts and searches on the server**, with that state in the address. TanStack Table only
+  draws the page it is given. Copy the todos table (`dashboard/todos` and `queries/todos.ts`).
+- **The page controls are `DataTablePagination`** (`apps/web/components/data-table-pagination.tsx`, shadcn's data table
+  pagination), with `features` and `serverPagination()` from the same file. Do not draw your own Previous and Next.
+- **Only chosen columns sort.** The value from the address is checked against a fixed list with a default, so it is
+  never part of the SQL. `id` is the second sort key (a page never repeats or skips a row), and the count uses the same
+  filter as the rows.
+- **The search field uses PostgreSQL full-text search** (`matches()` in `packages/db/src/queries/search.ts`): whole
+  words, in any order and form, not half words. Each searched column has a GIN index per language in the Drizzle
+  schema, written exactly like the query (`schema/todo.ts`), or Postgres will not use it. `ILIKE` (with `partOf()`) is
+  only for what is not words: codes, order numbers, email addresses.
+- **Each language has its own search setting** (`english`, `arabic`, `turkish`, ...): add it to the query AND add its
+  index. A text with one translation per language is searched in the page's language and in English.
+- **Every date column shows the date AND the time** (`{ dateStyle: "medium", timeStyle: "short" }` with next-intl's
+  formatter), in the one time zone set in `packages/i18n/src/config.ts`.
+
+<!-- @feature search -->
+## Product search (`packages/db/src/queries/products.ts`)
+
+The pattern for a search box over things people browse (products, places). Admin tables follow the rules above.
+
+- **Two steps.** Real matches first: every word, in any form or as the start of a word, a name match above a
+  description match, or any part of a code. Only when there are none: names that are close (`pg_trgm`, for typos), and
+  the page says "No exact match".
+- **What a person types never becomes search syntax**: only letters and digits are kept, word by word.
+- **Spellings are folded in one place** (`fold()` in `schema/product.ts`), used by the stored columns and the query.
+- **Changing the stored columns** (a new language: one line in the `case` of `schema/product.ts` AND one in
+  `wordQuery()`; or a change to `fold()`): `pnpm db:generate` drops and re-adds the column but NOT its index. Add the
+  `CREATE INDEX` lines from the first product migration to the end of the new one, or search gets slow without a word.
+- **The first migration (`..._search_setup.sql`) turns on `pg_trgm`**: do not delete it. A hosted database must allow
+  the extension (most do).
+- **A list that is not a table pages with shadcn's `Pagination`**, whose links take `render={<Link href="…" />}`
+  (added here, like `clearLabel` on the ReUI search box in `components/reui`: keep both if you update the component).
+- **Suggestions come from a Route Handler** (`app/api/products/search`), not a Server Action: actions run one at a
+  time, so keystrokes would queue.
 <!-- @end -->
 
 ## Web (Next.js 16)
@@ -55,6 +107,9 @@
   Expo Go: check Arabic in a development build (`pnpm --filter ./apps/mobile ios`). No `direction` style and no
   Expo Router `LocaleProvider` on top of it. `textAlign: "left"` means "where reading starts": never write
   `rtl ? "right" : "left"`. Use `marginStart` / `paddingEnd`, never left / right.
+- **`t()` is `src/lib/translate.ts`** (`use-intl`, the core of next-intl). React Native's engine has no
+  `Intl.PluralRules`, so every language of the app needs its `@formatjs/intl-pluralrules/locale-data/<code>.js` line
+  there: without it that language's plurals come out wrong.
 - **The tab bar is `NativeTabs`** (`src/app/(app)/_layout.tsx`): a tab is a folder with its own Stack, because native
   tabs draw no header. Every Stack uses `headerOptions(rtl)` from `src/components/ui.tsx`. Icons are SF Symbols (`sf`)
   and Material Symbols (`md`): no image files.

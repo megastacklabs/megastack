@@ -3,21 +3,23 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react"
 import { useSearchParams } from "next/navigation"
 import { useFormatter, useTranslations } from "next-intl"
-import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table"
+import { createColumnHelper, useTable } from "@tanstack/react-table"
 import { ChevronDown, Search } from "lucide-react"
 import { toast } from "sonner"
 import { ROLES, isRoleName, type RoleName } from "@workspace/contracts"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@workspace/ui/components/dropdown-menu"
-import { Input } from "@workspace/ui/components/input"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@workspace/ui/components/input-group"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@workspace/ui/components/table"
+import type { UserListInput, UserSort } from "@workspace/db/queries/users"
 import { cn } from "@workspace/ui/lib/utils"
+import { DataTablePagination, features, serverPagination } from "@/components/data-table-pagination"
+import { SortHeader } from "@/components/sort-header"
 import { usePathname, useRouter } from "@/i18n/navigation"
 import { authClient } from "@/lib/auth-client"
 
 const SEARCH_DEBOUNCE_MS = 300
-const features = tableFeatures({})
 
 export type UserRow = {
   id: string
@@ -28,11 +30,15 @@ export type UserRow = {
   createdAt: string
 }
 
-type Props = { users: UserRow[]; total: number; page: number; pageSize: number; q: string; currentUserId: string }
+type Props = {
+  users: UserRow[]
+  total: number
+  query: UserListInput
+  currentUserId: string
+}
 
-export function UsersTable({ users, total, page, pageSize, q, currentUserId }: Props) {
+export function UsersTable({ users, total, query, currentUserId }: Props) {
   const t = useTranslations("users")
-  const common = useTranslations("common")
   const format = useFormatter()
   const router = useRouter()
   const pathname = usePathname()
@@ -52,7 +58,7 @@ export function UsersTable({ users, total, page, pageSize, q, currentUserId }: P
     [params, pathname, router]
   )
 
-  const [draft, setDraft] = useState(q)
+  const [draft, setDraft] = useState(query.q ?? "")
   const firstRender = useRef(true)
   useEffect(() => {
     if (firstRender.current) {
@@ -60,10 +66,10 @@ export function UsersTable({ users, total, page, pageSize, q, currentUserId }: P
       return
     }
     const id = setTimeout(() => {
-      if (draft.trim() !== q) push({ q: draft.trim() || undefined })
+      if (draft.trim() !== (query.q ?? "")) push({ q: draft.trim() || undefined })
     }, SEARCH_DEBOUNCE_MS)
     return () => clearTimeout(id)
-  }, [draft, q, push])
+  }, [draft, query.q, push])
 
   /** The browser calls the admin plugin directly; the API checks `user:set-role` for this person. */
   const changeRole = useCallback(
@@ -81,12 +87,22 @@ export function UsersTable({ users, total, page, pageSize, q, currentUserId }: P
     [router, t]
   )
 
+  const sortHeader = useCallback(
+    (key: UserSort, label: string) => (
+      <SortHeader label={label} active={query.sort === key} dir={query.dir} onSort={(dir) => push({ sort: key, dir })} />
+    ),
+    [push, query.dir, query.sort]
+  )
+
   const columns = useMemo(() => {
     const col = createColumnHelper<typeof features, UserRow>()
     return col.columns([
-      col.accessor("name", { header: t("columns.name"), cell: ({ getValue }) => <span className="font-medium">{getValue()}</span> }),
+      col.accessor("name", {
+        header: () => sortHeader("name", t("columns.name")),
+        cell: ({ getValue }) => <span className="font-medium">{getValue()}</span>,
+      }),
       col.accessor("email", {
-        header: t("columns.email"),
+        header: () => sortHeader("email", t("columns.email")),
         cell: ({ getValue, row }) => (
           <span className="flex items-center gap-2">
             {/* an email address is always read left to right */}
@@ -120,30 +136,39 @@ export function UsersTable({ users, total, page, pageSize, q, currentUserId }: P
         },
       }),
       col.accessor("createdAt", {
-        header: t("columns.joined"),
+        header: () => sortHeader("createdAt", t("columns.joined")),
         cell: ({ getValue }) => (
-          <span className="text-muted-foreground tabular-nums">{format.dateTime(new Date(getValue()), { dateStyle: "medium" })}</span>
+          <span className="text-muted-foreground tabular-nums">
+            {format.dateTime(new Date(getValue()), { dateStyle: "medium", timeStyle: "short" })}
+          </span>
         ),
       }),
     ])
-  }, [changeRole, currentUserId, format, t])
+  }, [changeRole, currentUserId, format, sortHeader, t])
 
-  const table = useTable({ features, columns, data: users, getRowId: (row) => row.id })
-  const lastPage = Math.max(1, Math.ceil(total / pageSize))
+  const table = useTable({
+    features,
+    columns,
+    data: users,
+    getRowId: (row) => row.id,
+    ...serverPagination(query, total, push),
+  })
+  const lastPage = Math.max(1, Math.ceil(total / query.pageSize))
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative w-full sm:max-w-xs">
-        <Search className="text-muted-foreground pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2" aria-hidden />
-        <Input
+      <InputGroup className="sm:max-w-xs">
+        <InputGroupInput
           type="search"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder={t("searchPlaceholder")}
           aria-label={t("searchLabel")}
-          className="ps-8"
         />
-      </div>
+        <InputGroupAddon>
+          <Search aria-hidden />
+        </InputGroupAddon>
+      </InputGroup>
 
       <div className={cn("overflow-x-auto rounded-lg border transition-opacity", pending && "opacity-60")} aria-busy={pending}>
         <Table>
@@ -162,7 +187,7 @@ export function UsersTable({ users, total, page, pageSize, q, currentUserId }: P
             {users.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={columns.length} className="text-muted-foreground py-12 text-center">
-                  {q ? t("emptySearch", { q }) : t("emptyAll")}
+                  {query.q ? t("emptySearch", { q: query.q }) : t("emptyAll")}
                 </TableCell>
               </TableRow>
             ) : (
@@ -180,17 +205,7 @@ export function UsersTable({ users, total, page, pageSize, q, currentUserId }: P
         </Table>
       </div>
 
-      <div className="flex items-center justify-between text-sm">
-        <span className="text-muted-foreground tabular-nums">{t("summary", { total, page, last: lastPage })}</span>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => push({ page: String(page - 1) })}>
-            {common("previous")}
-          </Button>
-          <Button variant="outline" size="sm" disabled={page >= lastPage} onClick={() => push({ page: String(page + 1) })}>
-            {common("next")}
-          </Button>
-        </div>
-      </div>
+      <DataTablePagination table={table} summary={t("summary", { total, page: query.page, last: lastPage })} />
     </div>
   )
 }

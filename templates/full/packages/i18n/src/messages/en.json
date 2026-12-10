@@ -8,7 +8,10 @@
     "next": "Next",
     "backToSignIn": "Back to sign in",
     "language": "Language",
-    "somethingWrong": "Something went wrong"
+    "somethingWrong": "Something went wrong",
+    "rowsPerPage": "Rows per page",
+    "firstPage": "First page",
+    "lastPage": "Last page"
   },
   "meta": {
     "description": "Next.js, Hono, Drizzle and Better Auth in one Turborepo."
@@ -99,7 +102,8 @@
       "overview": "Overview",
       "todos": "Todos",
       "users": "Users",
-      "files": "Files"
+      "files": "Files",
+      "products": "Products"
     },
     "signOut": "Sign out",
     "overview": {
@@ -161,8 +165,8 @@
   "users": {
     "title": "Users",
     "intro": "Everyone with an account. Admins can change a role here.",
-    "searchPlaceholder": "Search by email",
-    "searchLabel": "Search users by email",
+    "searchPlaceholder": "Search by name or email",
+    "searchLabel": "Search users by name or email",
     "columns": {
       "name": "Name",
       "email": "Email",
@@ -184,5 +188,22 @@
   "mobile": {
     "settings": "Settings",
     "restartHint": "Close the app and open it again to finish changing the language."
+  },
+  "products": {
+    "title": "Products",
+    "intro": "Search by name, description or code. Half words and small typos are fine.",
+    "searchLabel": "Search products",
+    "searchPlaceholder": "Search products",
+    "clear": "Clear the search",
+    "searching": "Searching…",
+    "failed": "The search did not work. Try again.",
+    "noMatches": "Nothing matches.",
+    "closeSuggestions": "No exact match. These are close:",
+    "close": "No exact match for “{q}”. Showing close results.",
+    "nothing": "Nothing matches “{q}”.",
+    "empty": "No products yet.",
+    "summary": "{total, plural, =0 {No products} one {# product} other {# products}} · page {page} of {last}",
+    "submit": "Search",
+    "pagination": "Pages"
   }
 }

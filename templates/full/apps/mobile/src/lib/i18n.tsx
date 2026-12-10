@@ -3,6 +3,7 @@ import { I18nManager, Platform, Settings } from "react-native"
 import Constants, { ExecutionEnvironment } from "expo-constants"
 import * as SecureStore from "expo-secure-store"
 import { defaultLocale, isLocale, isRTL, loadMessages, type Locale } from "@workspace/i18n"
+import { translator, type Values } from "./translate"
 
 /**
  * Languages on the phone. The words are NOT in this app: they are the same JSON files the web app uses
@@ -11,6 +12,7 @@ import { defaultLocale, isLocale, isRTL, loadMessages, type Locale } from "@work
  *   const { t, rtl, locale, setLocale, needsRestart } = useI18n()
  *   t("auth.signIn.title")                       -> "Sign in"
  *   t("auth.verify.sent", { length: 6, email })  -> "We sent a 6-digit code to ..."
+ *   t("todos.summary", { total: 1, page, last }) -> "1 todo · ..."   (plurals: see translate.ts)
  *
  * RIGHT-TO-LEFT, the React Native way (Expo's localization guide). Two switches, both read when the app STARTS:
  *   - `I18nManager.forceRTL` mirrors everything React Native draws (rows, margins, text alignment);
@@ -31,14 +33,13 @@ function applyDirection(locale: Locale) {
 
 const STORAGE_KEY = "megastack.locale"
 
-type Values = Record<string, string | number>
 type I18n = {
   locale: Locale
   /** The language reads right to left: pick the font with it. The LAYOUT follows `I18nManager` (see above). */
   rtl: boolean
   /** The language changed direction and the app has not been reopened yet. */
   needsRestart: boolean
-  /** The sentence at a dotted path of the message file; `{name}` parts are filled from `values`. */
+  /** The sentence at a dotted path of the message file; `{name}` parts and plural forms are filled from `values`. */
   t: (key: string, values?: Values) => string
   setLocale: (locale: Locale) => void
 }
@@ -51,14 +52,6 @@ function firstLocale(): Locale {
   return isLocale(device) ? device : defaultLocale
 }
 
-// ponytail: keys are plain strings (not type-checked) and plural forms ("{count, plural, ...}") are not understood.
-// A wrong key shows the key itself on screen. Move to i18next when the app needs plurals.
-function translate(messages: unknown, key: string, values: Values = {}): string {
-  const text = key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], messages)
-  if (typeof text !== "string") return key
-  return text.replace(/\{(\w+)\}/g, (whole, name: string) => (name in values ? String(values[name]) : whole))
-}
-
 const I18nContext = createContext<I18n | null>(null)
 
 const initialLocale = firstLocale()
@@ -66,21 +59,21 @@ applyDirection(initialLocale)
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState(initialLocale)
-  const value = useMemo<I18n>(() => {
-    const messages = loadMessages(locale)
-    return {
+  const value = useMemo<I18n>(
+    () => ({
       locale,
       rtl: isRTL(locale),
       needsRestart: I18nManager.isRTL !== isRTL(locale),
-      t: (key, values) => translate(messages, key, values),
+      t: translator(locale, loadMessages(locale)),
       setLocale: (next) => {
         // Saved first: the restart that a change of direction needs must find it.
         SecureStore.setItem(STORAGE_KEY, next)
         applyDirection(next)
         setLocaleState(next)
       },
-    }
-  }, [locale])
+    }),
+    [locale],
+  )
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
 }
 

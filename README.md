@@ -2,7 +2,7 @@
 
 One command that creates a full-stack TypeScript monorepo: a **Next.js** web app, a **Hono** API with **Better Auth**,
 a shared **Drizzle + PostgreSQL** database package, and (if you want them) a background worker, file uploads, an
-**Expo** mobile app, languages with right-to-left support, and Docker deployment.
+**Expo** mobile app, languages with right-to-left support, a product search, and Docker deployment.
 
 ```bash
 pnpm create megastack my-app
@@ -31,7 +31,7 @@ You need **Node.js 24 or newer**, **pnpm**, and **Docker** (for the local databa
 pnpm create megastack my-app      # asks which features you want, then installs
 cd my-app
 docker compose up -d              # Postgres, Redis, a fake mail server
-pnpm db:generate                  # writes the first migration from the schema
+pnpm db:generate                  # writes a migration from the schema
 pnpm db:migrate                   # applies it
 pnpm dev                          # web on :3000, API on :3001
 ```
@@ -46,7 +46,7 @@ Every project has this base, whatever you choose:
 
 | Part | What it is |
 |---|---|
-| `apps/web` | Next.js 16 (App Router, React 19): sign-up with email confirmation, sign-in, password reset, a dashboard with a sidebar, and a todos page with a form (react-hook-form + Zod) and a table (TanStack Table v9) with server-side paging, sorting and search |
+| `apps/web` | Next.js 16 (App Router, React 19): sign-up with email confirmation, sign-in, password reset, a dashboard with a sidebar, and a todos page with a form (react-hook-form + Zod) and a table (TanStack Table v9) with server-side paging, sorting and PostgreSQL full-text search, and dates shown with their time |
 | `apps/api` | Hono + Better Auth: `/api/auth/*` and a REST example at `/api/v1/todos`, with sessions and rate limits stored in Redis |
 | `packages/db` | Drizzle ORM + PostgreSQL. **One** database package: the web app and the API call the same queries |
 | `packages/contracts` | Zod schemas shared by the web app, the API and the mobile app |
@@ -63,13 +63,14 @@ Better Auth 1.7, Drizzle ORM 0.45, Zod 4.6, TanStack Table 9.3, Expo SDK 58, Typ
 
 | Feature | Name for `--with` | What it adds |
 |---|---|---|
-| Roles and admin | `roles` | Better Auth's admin plugin, a Users page where an admin changes roles, a 403 page, a `make-admin` command, a permission check for API routes and pages |
+| Roles and admin | `roles` | Better Auth's admin plugin, a Users page (sortable, searched by name or email) where an admin changes roles, a 403 page, a `make-admin` command, a permission check for API routes and pages |
 | Social sign-in and email codes | `social` | A Google button (shown only when you set the keys) and 6-digit codes by email instead of a confirmation link, typed into a cell-per-digit input (web and phone) that confirms on the last digit |
 | Languages and RTL | `i18n` | next-intl with English and Arabic, `/ar/...` addresses, a language switcher, right-to-left layout, the Cairo font for Arabic |
 | Background worker | `worker` | A BullMQ worker in its own process, a `packages/queue` package with typed jobs, and an example job |
 | File uploads | `uploads` | Direct browser-to-storage uploads with signed addresses (any S3-compatible service; RustFS locally), WebP copies made by the worker, a Files page. Needs `worker` |
 | Docker deploy | `docker` | One `Dockerfile` with an image per app, an entrypoint that checks settings and applies migrations under a lock, and a `pnpm release` script. Explained in the project's `deploy/README.md` |
 | Mobile app | `mobile` | An Expo (React Native) app with Expo Router: sign-up, sign-in, then the phone's own bottom tab bar (`NativeTabs`) with the same todos through the API (TanStack Query) and a Settings tab drawn with `@expo/ui` (SwiftUI / Jetpack Compose); forms with react-hook-form and the shared Zod schemas. With `i18n` it is also in Arabic, fully right-to-left after a restart (a development build, not Expo Go), with Cairo; other languages use Roboto |
+| Product search | `search` | A Products page with suggestions while typing: ranked PostgreSQL full-text search (weighted fields, GIN indexes) that also takes half words, parts of a code and, with `pg_trgm`, typos. Arabic spelling variants and digits are folded. Comes with 16 sample products (`seed-products`) |
 
 Features combine freely. The only rule is that `uploads` needs `worker`.
 
@@ -137,6 +138,7 @@ Useful commands inside it:
 | `pnpm auth:generate` | Rewrites the auth tables after you change Better Auth plugins |
 | `pnpm --filter ./apps/mobile start` | Starts the mobile app (mobile) |
 | `pnpm release` | Builds, pushes and deploys the Docker images (docker) |
+| `pnpm --filter @workspace/db seed-products` | Loads the sample products (search) |
 
 The created project has its own `README.md` and `AGENTS.md`. Read them: they explain where things are and which
 decisions you should not undo by accident.
@@ -176,6 +178,9 @@ generator with the file and line.
 Finally the placeholders are replaced (`megastack` becomes your project name, `@workspace/` your scope), `_gitignore`
 becomes `.gitignore`, `.env.example` is copied to `.env`, and `pnpm install` and `git init` run.
 
+One thing is renamed instead of removed: with `search`, `packages/db/search-migration` becomes the project's
+`packages/db/drizzle`, so the first migration turns on `pg_trgm` before any table needs it.
+
 ## Working on create-megastack itself
 
 ```bash
@@ -203,8 +208,9 @@ node src/index.ts out/try-it --with roles,i18n --no-git      # out/ is ignored b
 | Command | What it proves | Needs |
 |---|---|---|
 | `pnpm check` | The marker remover (nesting, `!feature`, every comment style, broken markers refused) and the Arabic-digits helper | nothing |
-| `pnpm matrix` | Generates nine feature combinations into `out/` and runs install, type check, lint and the web build on each. `pnpm matrix roles mobile` runs only those. Logs are in `out/<name>.log` | internet, a few minutes |
-| `node scripts/smoke-api.mjs` and the other `smoke-*.mjs` | Real HTTP requests against a **running** project: sign-up, the confirmation email, sign-in, todos, roles, languages, uploads | the project's services and apps running |
+| `pnpm matrix` | Generates ten feature combinations into `out/` and runs install, type check, lint and the web build on each. `pnpm matrix roles mobile` runs only those. Logs are in `out/<name>.log` | internet, a few minutes |
+| `node scripts/smoke-plurals.mjs` | The phone app picks the right plural form on an engine without `Intl.PluralRules` | `pnpm install` in `templates/full` |
+| `node scripts/smoke-api.mjs` and the other `smoke-*.mjs` | Real HTTP requests against a **running** project: sign-up, the confirmation email, sign-in, todos, roles, languages, uploads, product search | the project's services and apps running |
 
 To run the template itself:
 
@@ -212,6 +218,7 @@ To run the template itself:
 cd templates/full
 cp .env.example .env
 docker compose up -d
+docker compose exec postgres psql -U postgres -d megastack -c "create extension if not exists pg_trgm"   # once
 pnpm install && pnpm db:generate && pnpm db:migrate && pnpm dev
 ```
 

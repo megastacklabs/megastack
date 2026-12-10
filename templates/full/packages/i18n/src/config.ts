@@ -9,6 +9,9 @@ export type Locale = (typeof locales)[number]
 
 export const defaultLocale: Locale = "en"
 
+/** The time zone every date and time on the site is shown in. Change it to where your people are. */
+export const timeZone = "Europe/Istanbul"
+
 const RTL_LOCALES: readonly string[] = ["ar"]
 
 /** Right-to-left languages draw the whole page mirrored (`<html dir="rtl">`). */

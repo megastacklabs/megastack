@@ -1,6 +1,7 @@
-import { and, asc, count, desc, eq, ilike } from "drizzle-orm"
+import { and, asc, count, desc, eq, or } from "drizzle-orm"
 import { db } from "../client"
 import { todo } from "../schema/todo"
+import { matches } from "./search"
 
 /**
  * The ONE place that reads and writes todos. The Hono API, the Next.js pages and server actions
@@ -20,11 +21,16 @@ export type TodoListInput = {
 const sortColumn = { createdAt: todo.createdAt, title: todo.title, done: todo.done } as const
 
 export async function listTodos(userId: string, input: TodoListInput) {
-  const where = and(
-    eq(todo.userId, userId),
-    // % and _ typed by the person are matched literally
-    input.q ? ilike(todo.title, `%${input.q.replace(/[\\%_]/g, "\\$&")}%`) : undefined
-  )
+  // Full-text search, in every language of the app: a title can be written in any of them.
+  const search = input.q
+    ? or(
+        matches("english", todo.title, input.q),
+        // @feature i18n
+        matches("arabic", todo.title, input.q)
+        // @end
+      )
+    : undefined
+  const where = and(eq(todo.userId, userId), search)
   const order = input.dir === "asc" ? asc(sortColumn[input.sort]) : desc(sortColumn[input.sort])
 
   const [rows, [totals]] = await Promise.all([
