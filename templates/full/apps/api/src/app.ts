@@ -4,6 +4,9 @@ import { auth } from "./lib/auth"
 import { CLIENT_IP_HEADER, clientIp } from "./lib/client-ip"
 import { env } from "./lib/env"
 import { todos } from "./routes/todos"
+// @feature search
+import { products } from "./routes/products"
+// @end
 // @feature roles
 import { admin } from "./routes/admin"
 // @end
@@ -47,6 +50,9 @@ app.get("/api/v1/auth-providers", (c) => c.json({ providers: Object.keys(auth.op
 // Application routes live under /api/v1. A breaking change to a response shape means /api/v2, never an edit of v1.
 const routes = app
   .route("/api/v1/todos", todos)
+  // @feature search
+  .route("/api/v1/products", products)
+  // @end
   // @feature roles
   .route("/api/v1/admin", admin)
 // @end

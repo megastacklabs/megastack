@@ -28,6 +28,9 @@ Sign up at `/signup`. The confirmation email appears in Mailpit.
 **Try the product search:** run `pnpm --filter @workspace/db seed-products` (16 sample products), then open
 **Products** in the sidebar. It finds half words ("keyb"), other forms of a word ("chargers"), part of a code and
 small typos ("hedphones"). How it works, and what to know before you change it: `AGENTS.md`.
+<!-- @feature mobile -->
+The phone app has the same search on its **Products** tab (so far tried on Android only).
+<!-- @end -->
 <!-- @end -->
 
 Dates and times are shown in `Europe/Istanbul` time: change `timeZone` in `packages/i18n/src/config.ts`.
@@ -75,6 +78,9 @@ It has sign-up, sign-in and the same todos as the web app, through the API (`app
 the TanStack Query pattern to copy). Its forms use react-hook-form with the shared Zod schemas, through `FormField`
 in `src/components/ui.tsx`. After sign-in, the phone's own bottom tab bar (`NativeTabs`) holds Todos and Settings;
 Settings is drawn with `@expo/ui` (SwiftUI on iPhone, Jetpack Compose on Android).
+<!-- @feature search -->
+A Products tab searches like the web page: results while you type, the next ten as you scroll.
+<!-- @end -->
 <!-- @feature social -->
 The email code is typed into six cells (`src/components/code-input.tsx`); the last digit confirms it.
 <!-- @end -->
@@ -88,6 +94,9 @@ Its words come from `packages/i18n`, the same files the web app reads.
 - **Arabic (right to left)** mirrors the whole app, the tab bar and the headers included, once the app is closed and
   opened again (the app says so). Expo Go cannot show it: use a development build, `pnpm --filter ./apps/mobile ios`
   (Xcode) or `pnpm --filter ./apps/mobile android`.
+- **Android in Expo Go needs Expo Go 58.0.6 or newer.** An older one shows a red screen after sign-in ("Can't find
+  ViewManager … DropdownMenu"): it does not have the language menu's parts. Press `a` in `expo start` and accept the
+  update it offers.
 <!-- @end -->
 - **Before a store build**, replace `ios.bundleIdentifier` and `android.package` (both `com.example.<name without
   dashes>`) in `apps/mobile/app.json` with your own.

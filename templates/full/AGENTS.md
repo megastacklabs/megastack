@@ -74,6 +74,13 @@ The pattern for a search box over things people browse (products, places). Admin
   (added here, like `clearLabel` on the ReUI search box in `components/reui`: keep both if you update the component).
 - **Suggestions come from a Route Handler** (`app/api/products/search`), not a Server Action: actions run one at a
   time, so keystrokes would queue.
+- **The API answers the same search** (`GET /api/v1/products?q=&locale=&page=&pageSize=`, signed in, at most 50 per
+  page). The web and the API both call `searchProducts()`: change the search there, never in one of them.
+<!-- @feature mobile -->
+- **The phone's Products tab** (`apps/mobile/src/app/(app)/(products)`) uses that route: the header's own search field
+  (`Stack.SearchBar`), the next page on scroll. On Android the keyboard and the field take the first Back presses, and
+  the next one would jump to the first tab with the search still open: the `BackHandler` there closes it instead. Keep it.
+<!-- @end -->
 <!-- @end -->
 
 ## Web (Next.js 16)

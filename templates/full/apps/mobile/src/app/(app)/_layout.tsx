@@ -19,6 +19,12 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Icon sf={{ default: "checklist", selected: "checklist.checked" }} md="checklist" />
         <NativeTabs.Trigger.Label>{t("todos.title")}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
+      {/* @feature search */}
+      <NativeTabs.Trigger name="(products)">
+        <NativeTabs.Trigger.Icon sf={{ default: "shippingbox", selected: "shippingbox.fill" }} md="inventory_2" />
+        <NativeTabs.Trigger.Label>{t("products.title")}</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      {/* @end */}
       <NativeTabs.Trigger name="(settings)">
         <NativeTabs.Trigger.Icon sf={{ default: "gearshape", selected: "gearshape.fill" }} md="settings" />
         <NativeTabs.Trigger.Label>{t("mobile.settings")}</NativeTabs.Trigger.Label>

@@ -149,6 +149,9 @@ export const MANIFEST: Record<FeatureName, FeatureEntry> = {
       "packages/ui/src/components/item.tsx",
       "packages/ui/src/components/pagination.tsx",
       "apps/web/app/api/products",
+      "apps/api/src/routes/products.ts",
+      "apps/mobile/src/app/(app)/(products)",
+      "apps/mobile/src/lib/products.ts",
       "apps/web/app/[locale]/(dashboard)/dashboard/products",
     ],
     json: {

@@ -70,7 +70,7 @@ Better Auth 1.7, Drizzle ORM 0.45, Zod 4.6, TanStack Table 9.3, Expo SDK 58, Typ
 | File uploads | `uploads` | Direct browser-to-storage uploads with signed addresses (any S3-compatible service; RustFS locally), WebP copies made by the worker, a Files page. Needs `worker` |
 | Docker deploy | `docker` | One `Dockerfile` with an image per app, an entrypoint that checks settings and applies migrations under a lock, and a `pnpm release` script. Explained in the project's `deploy/README.md` |
 | Mobile app | `mobile` | An Expo (React Native) app with Expo Router: sign-up, sign-in, then the phone's own bottom tab bar (`NativeTabs`) with the same todos through the API (TanStack Query) and a Settings tab drawn with `@expo/ui` (SwiftUI / Jetpack Compose); forms with react-hook-form and the shared Zod schemas. With `i18n` it is also in Arabic, fully right-to-left after a restart (a development build, not Expo Go), with Cairo; other languages use Roboto |
-| Product search | `search` | A Products page with suggestions while typing: ranked PostgreSQL full-text search (weighted fields, GIN indexes) that also takes half words, parts of a code and, with `pg_trgm`, typos. Arabic spelling variants and digits are folded. Comes with 16 sample products (`seed-products`) |
+| Product search | `search` | A Products page with suggestions while typing: ranked PostgreSQL full-text search (weighted fields, GIN indexes) that also takes half words, parts of a code and, with `pg_trgm`, typos. Arabic spelling variants and digits are folded. Comes with 16 sample products (`seed-products`). The API answers the same search (`/api/v1/products`), and with `mobile` the phone app has it on a Products tab |
 
 Features combine freely. The only rule is that `uploads` needs `worker`.
 

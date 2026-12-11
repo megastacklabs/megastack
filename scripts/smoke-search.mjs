@@ -1,11 +1,12 @@
 // Product search, over HTTP against a RUNNING web, api and Mailpit. Loads the sample products with the shipped command.
 //   word forms, half words, any order, name before description, codes, typos, hostile input, Arabic.
-// What this cannot see (needs a browser): the suggestions list under the box and its keyboard.
+// The API (what the phone app asks) must answer the same as the web.
+// What this cannot see (needs a browser or a phone): the box, the suggestions list and the phone screen.
 import assert from "node:assert/strict"
 import { execSync } from "node:child_process"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
-import { WEB, signIn, signUpVerified } from "./lib.mjs"
+import { API, WEB, headers, signIn, signUpVerified } from "./lib.mjs"
 
 const TEMPLATE = process.env.TEMPLATE_DIR ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../templates/full")
 execSync("pnpm --filter @workspace/db seed-products", { cwd: TEMPLATE, stdio: "pipe" })
@@ -74,6 +75,26 @@ assert.match(await page("?q=qqzzxv"), /Nothing matches “qqzzxv”/)
 assert.doesNotMatch(past, /Nothing matches “case”/, "a page past the end must not claim nothing matches")
 assert.match(past, /href="[^"]*page=1"/, "and has a way back to the last page")
 
+// the API: signed in only, the same answers as the web, and pages for the phone's endless list
+const overApi = (who, query) => fetch(`${API}/api/v1/products?${new URLSearchParams(query)}`, { headers: who ? headers(who) : {} })
+const listed = async (query) => {
+  const res = await overApi(cookie, query)
+  assert.equal(res.status, 200, `API ${JSON.stringify(query)}: ${res.status}`)
+  return res.json()
+}
+const same = async (q, locale = "en") =>
+  assert.deepEqual(await listed({ q, locale, pageSize: "8" }), await search(q, locale), `API and web answer "${q}" the same`)
+
+assert.equal((await overApi(null, { q: "charger" })).status, 401, "API, signed out: 401")
+for (const q of ["keyb", "chargers", "case", "hg-20", "hedphones", "qqzzxv"]) await same(q)
+const one = await listed({ pageSize: "10" })
+const two = await listed({ pageSize: "10", page: "2" })
+assert.equal(one.items.length, 10)
+assert.equal(two.items.length, one.total - 10)
+assert.equal(new Set([...one.items, ...two.items].map((p) => p.id)).size, one.total, "no product twice, none skipped")
+assert.equal((await overApi(cookie, { q: "a".repeat(101) })).status, 400, "API: too long is refused")
+assert.equal((await overApi(cookie, { pageSize: "500" })).status, 400, "API: the page size has a limit")
+
 // with the Languages feature: Arabic words, spellings and digits, and English on the Arabic page
 if ((await fetch(`${WEB}/ar/login`)).status === 200) {
   await finds("سماعات", "AUD-HP1", "ar")
@@ -82,6 +103,7 @@ if ((await fetch(`${WEB}/ar/login`)).status === 200) {
   assert.ok((await codes("سماعت", "ar")).includes("AUD-HP1"), "an Arabic typo")
   const english = (await search("headphones", "ar")).items.find((p) => p.code === "AUD-HP1")
   assert.match(english?.name ?? "", /سماعات/, "an English word on the Arabic page answers with the Arabic name")
+  await same("لوحه", "ar")
 }
 
 console.log("smoke-search: all checks passed")
