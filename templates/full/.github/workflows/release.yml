@@ -1,0 +1,49 @@
+# Builds the images on GitHub and pushes them to GitHub's own registry (ghcr.io) each time you push to main.
+# It runs deploy/release.mjs, the same script as `pnpm release` on your computer, so the images are the same.
+#
+# It does nothing until the repository has the variable NEXT_PUBLIC_API_URL (the address the BROWSER uses for the API).
+# Settings, secrets and what to do on your server: deploy/README.md, "Build on GitHub".
+name: Release images
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Two pushes in a row: the second waits for the first, so an older commit can never finish last and take over `:latest`.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  release:
+    if: vars.NEXT_PUBLIC_API_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # Only for a server that is not amd64 (for example Hetzner's CAX): set the variable RELEASE_PLATFORM=linux/arm64
+      - uses: docker/setup-qemu-action@v4
+        if: vars.RELEASE_PLATFORM != ''
+      - name: Build, push and ask the host to deploy
+        # ghcr.io wants the owner in lower case
+        run: |
+          export REGISTRY="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}"
+          node deploy/release.mjs
+        env:
+          NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
+          RELEASE_PLATFORM: ${{ vars.RELEASE_PLATFORM }}
+          DEPLOY_HOOK_WEB: ${{ secrets.DEPLOY_HOOK_WEB }}
+          DEPLOY_HOOK_API: ${{ secrets.DEPLOY_HOOK_API }}
+          # @feature worker
+          DEPLOY_HOOK_WORKER: ${{ secrets.DEPLOY_HOOK_WORKER }}
+          # @end

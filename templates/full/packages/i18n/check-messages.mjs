@@ -24,8 +24,10 @@ function flatten(obj, prefix = "", out = {}) {
 /** The {names} a message uses, ignoring ICU keywords inside plural branches. */
 function placeholders(message) {
   const names = new Set()
-  // a name starts with a letter: `{0 todos}` (the text of a `=0` branch) is not a placeholder
-  for (const m of message.matchAll(/\{([A-Za-z_]\w*)(?:,\s*plural)?/g)) names.add(m[1])
+  // A placeholder is `{name}` or `{name, plural, ...}`. The text of a branch is not one: `=0 {0 todos}`, `=0 {No products}`.
+  for (const m of message.matchAll(/\{([A-Za-z_]\w*)\s*(?=[,}])/g)) {
+    if (!/(?:=\d+|zero|one|two|few|many|other)\s*$/.test(message.slice(0, m.index))) names.add(m[1])
+  }
   return [...names].filter((n) => !["zero", "one", "two", "few", "many", "other"].includes(n)).sort()
 }
 

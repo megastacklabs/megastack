@@ -8,7 +8,7 @@
     "ios": {
       "bundleIdentifier": "com.example.megastack",
       "infoPlist": {
-        "CFBundleLocalizations": ["en", "ar"]
+        "CFBundleLocalizations": ["en", "ar", "tr"]
       }
     },
     "android": {

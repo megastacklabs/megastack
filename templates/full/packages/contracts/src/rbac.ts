@@ -11,7 +11,13 @@ import { adminAc, defaultStatements } from "better-auth/plugins/admin/access"
  *
  *   export const statements = { ...defaultStatements, invoice: ["read", "create"] } as const
  */
-export const statements = { ...defaultStatements } as const
+export const statements = {
+  ...defaultStatements,
+  // @feature payment
+  /** `refund` gives money back: only staff. */
+  order: ["read", "refund"],
+  // @end
+} as const
 
 export type Resource = keyof typeof statements
 export type Permission = { [K in Resource]?: (typeof statements)[K][number][] }
@@ -20,7 +26,12 @@ export const ac = createAccessControl(statements)
 
 export const roles = {
   /** Everything the admin plugin offers: list, ban, change a role... */
-  admin: ac.newRole({ ...adminAc.statements }),
+  admin: ac.newRole({
+    ...adminAc.statements,
+    // @feature payment
+    order: ["read", "refund"],
+    // @end
+  }),
   /** The default: signs in, uses the app, can do nothing in the admin plugin. */
   user: ac.newRole({}),
 } as const

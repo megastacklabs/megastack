@@ -11,7 +11,9 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1164.0",
+    "@workspace/contracts": "workspace:*",
     "@workspace/db": "workspace:*",
+    "@workspace/payments": "workspace:*",
     "@workspace/queue": "workspace:*",
     "bullmq": "6.7.6",
     "ioredis": "6.0.0",

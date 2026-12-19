@@ -18,6 +18,13 @@ const envSchema = z.object({
   GOOGLE_CLIENT_ID: optional,
   GOOGLE_CLIENT_SECRET: optional,
   // @end
+  // @feature payment
+  // iyzico's SANDBOX keys (https://sandbox-merchant.iyzipay.com). Both unset: the shop runs, paying says "unavailable".
+  IYZICO_API_KEY: optional,
+  IYZICO_SECRET_KEY: optional,
+  // the sandbox when unset, so a forgotten line can never move real money
+  IYZICO_BASE_URL: z.preprocess((v) => (v === "" ? undefined : v), z.url().optional()),
+  // @end
   ...smtpEnv.shape,
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
 })

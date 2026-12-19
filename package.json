@@ -33,7 +33,7 @@
   ],
   "scripts": {
     "build": "tsc",
-    "check": "node scripts/check-strip.mjs && node scripts/check-digits.mjs",
+    "check": "node scripts/check-strip.mjs && node scripts/check-digits.mjs && node scripts/check-keys.mjs && node scripts/check-iyzico-keys.mjs",
     "matrix": "node scripts/matrix.mjs",
     "prepublishOnly": "tsc && pnpm check"
   },

@@ -11,10 +11,16 @@
     "./queries/todos": "./src/queries/todos.ts",
     "./queries/media": "./src/queries/media.ts",
     "./queries/users": "./src/queries/users.ts",
-    "./queries/products": "./src/queries/products.ts"
+    "./queries/orders": "./src/queries/orders.ts",
+    "./queries/payments": "./src/queries/payments.ts",
+    "./queries/refunds": "./src/queries/refunds.ts",
+    "./queries/products": "./src/queries/products.ts",
+    "./test-database": "./src/test-database.ts",
+    "./demo": "./src/demo.ts"
   },
   "scripts": {
     "check-types": "tsc --noEmit",
+    "test": "tsx --env-file-if-exists=../../.env test/run.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
@@ -22,6 +28,7 @@
     "seed-products": "tsx --env-file-if-exists=../../.env scripts/seed-products.ts"
   },
   "dependencies": {
+    "@workspace/contracts": "workspace:*",
     "drizzle-orm": "0.45.4",
     "postgres": "3.4.9"
   },

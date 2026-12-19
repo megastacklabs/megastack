@@ -21,6 +21,7 @@ export const todo = pgTable(
     index("todo_title_english_idx").using("gin", sql`to_tsvector('english', ${t.title})`),
     // @feature i18n
     index("todo_title_arabic_idx").using("gin", sql`to_tsvector('arabic', ${t.title})`),
+    index("todo_title_turkish_idx").using("gin", sql`to_tsvector('turkish', ${t.title})`),
     // @end
   ]
 )

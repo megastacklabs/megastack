@@ -25,14 +25,35 @@
     "PASSWORD_TOO_LONG": "Use 128 characters or fewer",
     "TITLE_REQUIRED": "Write something",
     "TITLE_TOO_LONG": "Use 200 characters or fewer",
-    "NOTHING_TO_CHANGE": "Nothing to change"
+    "NOTHING_TO_CHANGE": "Nothing to change",
+    "FIRST_NAME_REQUIRED": "Enter your first name",
+    "LAST_NAME_REQUIRED": "Enter your last name",
+    "PHONE_INVALID": "Enter a Turkish mobile number, such as 0532 123 45 67",
+    "CITY_REQUIRED": "Enter your city",
+    "ADDRESS_REQUIRED": "Enter your address",
+    "BASKET_EMPTY": "Choose at least one item",
+    "CARD_NAME_INVALID": "Enter the name on the card.",
+    "CARD_NUMBER_INVALID": "Check the card number.",
+    "CARD_EXPIRY_INVALID": "Check the expiry date (MM/YY).",
+    "CARD_CVC_INVALID": "Enter the 3 or 4 digit security code."
   },
   "errors": {
     "NOT_FOUND": "Not found",
     "FORBIDDEN": "You do not have access to this",
     "UNAUTHORIZED": "Sign in to continue",
     "VALIDATION_FAILED": "Some fields are not valid",
-    "UNKNOWN": "Something went wrong"
+    "UNKNOWN": "Something went wrong",
+    "ORDER_CLOSED": "That attempt is over. Press Pay again.",
+    "PAYMENT_DECLINED": "The payment was not accepted. Check the card, or try another one.",
+    "CARD_NO_FUNDS": "There is not enough money or limit on this card.",
+    "CARD_EXPIRED": "This card has expired.",
+    "CARD_CVC_WRONG": "The security code (CVC) is wrong.",
+    "CARD_ONLINE_CLOSED": "This card is closed to online shopping. Your bank can open it.",
+    "CARD_ASK_BANK": "Your bank refused this payment. Ask your bank why, or use another card.",
+    "BANK_CHECK_FAILED": "The bank's check was not completed, so nothing was charged. Try again.",
+    "PAYMENT_UNAVAILABLE": "Payment is not available right now. Are your iyzico sandbox keys in .env? If they are, try again in a few minutes.",
+    "RATE_LIMITED": "Too many tries in a short time. Wait a few minutes and try again.",
+    "WRONG_STEP": "This order has already moved on. Look at the page again."
   },
   "auth": {
     "signIn": {
@@ -58,6 +79,7 @@
       "haveAccount": "Already have an account?",
       "signInLink": "Sign in",
       "failed": "We could not create the account. Try again.",
+      "demoSite": "Sign-up is closed on this demo. Use the demo login you were given.",
       "checkEmailTitle": "Check your email",
       "checkEmailLink": "We sent a link to {email}. Press it to confirm your address and sign in."
     },
@@ -97,13 +119,22 @@
       "or": "or"
     }
   },
+  "demo": {
+    "banner": "This is a demo site. What you add is erased every hour.",
+    "backSoon": {
+      "title": "Back in a minute",
+      "text": "The demo is putting its data back to the start. This page reloads by itself."
+    }
+  },
   "dashboard": {
     "nav": {
       "overview": "Overview",
       "todos": "Todos",
       "users": "Users",
       "files": "Files",
-      "products": "Products"
+      "products": "Products",
+      "shop": "Shop",
+      "sales": "Sales"
     },
     "signOut": "Sign out",
     "overview": {
@@ -205,5 +236,99 @@
     "summary": "{total, plural, =0 {No products} one {# product} other {# products}} · page {page} of {last}",
     "submit": "Search",
     "pagination": "Pages"
+  },
+  "shop": {
+    "title": "Shop",
+    "intro": "A demo shop that takes card payments through iyzico's sandbox. Replace its items in packages/contracts/src/order.ts.",
+    "sandbox": "Sandbox: pay with iyzico's test cards only (see the README), never a real card.",
+    "signInToBuy": "Sign in to buy",
+    "dashboard": "Dashboard",
+    "items": "Items",
+    "quantity": "Quantity of {name}",
+    "price": "{price} each",
+    "details": "Delivery details",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "phone": "Mobile phone",
+    "phoneHint": "A Turkish mobile number, such as 0532 123 45 67.",
+    "city": "City",
+    "address": "Address",
+    "addressHint": "Street, building and flat number.",
+    "payment": "Payment",
+    "secure": "Your bank may ask for a code by SMS before the money is taken.",
+    "cardHolder": "Name on the card",
+    "cardNumber": "Card number",
+    "cardExpiry": "Expiry date",
+    "cardCvc": "Security code (CVC)",
+    "cardType": {
+      "CREDIT_CARD": "Credit card",
+      "DEBIT_CARD": "Debit card",
+      "PREPAID_CARD": "Prepaid card"
+    },
+    "summary": "Order summary",
+    "total": "Total",
+    "placing": "Opening your bank…",
+    "pay": "Pay {amount}"
+  },
+  "orders": {
+    "title": "My orders",
+    "intro": "Every order you made, newest first.",
+    "empty": "You have no orders yet.",
+    "shopNow": "Go to the shop",
+    "columns": {
+      "number": "Order",
+      "status": "Status",
+      "total": "Total",
+      "placed": "Placed"
+    },
+    "view": "View order {number}",
+    "back": "Back to my orders",
+    "heading": "Order {number}",
+    "placedOn": "Placed on {date}",
+    "items": "Items",
+    "delivery": "Delivery details",
+    "total": "Total",
+    "status": {
+      "awaiting_payment": "Awaiting payment",
+      "paid": "Paid",
+      "failed": "Payment failed",
+      "expired": "Expired",
+      "refunded": "Refunded"
+    },
+    "waiting": "Waiting for the bank. This page updates by itself.",
+    "paidNote": "Paid. Thank you!",
+    "failedNote": "The payment did not go through. Nothing was charged.",
+    "expiredNote": "This order expired before it was paid. Nothing was charged.",
+    "refundedNote": "This order was refunded.",
+    "refund": {
+      "title": "Refund",
+      "due": "Waiting to be sent",
+      "sent": "Sent",
+      "check": "No answer yet from the payment company: it is being checked"
+    },
+    "tryAgain": "Order again"
+  },
+  "sales": {
+    "title": "Sales",
+    "intro": "Every order. Refunding gives the whole payment back to the customer's card.",
+    "searchPlaceholder": "Search by order number or email",
+    "searchLabel": "Search orders by order number or email",
+    "emptyAll": "No orders yet.",
+    "emptySearch": "No order matches \"{q}\".",
+    "summary": "{total, plural, =0 {0 orders} one {# order} other {# orders}} · page {page} of {last}",
+    "columns": {
+      "number": "Order",
+      "customer": "Customer",
+      "status": "Status",
+      "total": "Total",
+      "placed": "Placed",
+      "actions": "Actions"
+    },
+    "refund": "Refund",
+    "refundTitle": "Refund order {number}?",
+    "refundBody": "{total} goes back to the customer's card. This cannot be undone.",
+    "refundConfirm": "Refund {total}",
+    "refundSent": "Refund started",
+    "refundFailed": "The refund could not be started"
   }
 }

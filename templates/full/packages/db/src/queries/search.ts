@@ -8,7 +8,7 @@ import type { AnyPgColumn } from "drizzle-orm/pg-core"
  * `config` is the language the text is read in; `simple` is for names (no stemming, no ignored words). It is written
  * into the SQL, not sent as a parameter: Postgres uses an index only when the query repeats its expression exactly.
  */
-export const matches = (config: "english" | "arabic" | "simple", column: AnyPgColumn, q: string): SQL => {
+export const matches = (config: "english" | "arabic" | "turkish" | "simple", column: AnyPgColumn, q: string): SQL => {
   const language = sql.raw(`'${config}'`)
   return sql`to_tsvector(${language}, ${column}) @@ websearch_to_tsquery(${language}, ${q})`
 }

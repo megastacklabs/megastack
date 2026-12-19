@@ -1,0 +1,334 @@
+{
+  "common": {
+    "appName": "Megastack",
+    "cancel": "İptal",
+    "save": "Kaydet",
+    "saving": "Kaydediliyor…",
+    "previous": "Önceki",
+    "next": "Sonraki",
+    "backToSignIn": "Girişe dön",
+    "language": "Dil",
+    "somethingWrong": "Bir şeyler ters gitti",
+    "rowsPerPage": "Sayfa başına satır",
+    "firstPage": "İlk sayfa",
+    "lastPage": "Son sayfa"
+  },
+  "meta": {
+    "description": "Tek bir Turborepo içinde Next.js, Hono, Drizzle ve Better Auth."
+  },
+  "validation": {
+    "EMAIL_INVALID": "Geçerli bir e-posta adresi girin",
+    "NAME_REQUIRED": "Adınızı girin",
+    "NAME_TOO_LONG": "En fazla 80 karakter kullanın",
+    "PASSWORD_REQUIRED": "Parolanızı girin",
+    "PASSWORD_TOO_SHORT": "En az {min} karakter kullanın",
+    "PASSWORD_TOO_LONG": "En fazla 128 karakter kullanın",
+    "TITLE_REQUIRED": "Bir şeyler yazın",
+    "TITLE_TOO_LONG": "En fazla 200 karakter kullanın",
+    "NOTHING_TO_CHANGE": "Değiştirilecek bir şey yok",
+    "FIRST_NAME_REQUIRED": "Adınızı yazın",
+    "LAST_NAME_REQUIRED": "Soyadınızı yazın",
+    "PHONE_INVALID": "0532 123 45 67 gibi bir Türkiye cep numarası girin",
+    "CITY_REQUIRED": "Şehrinizi yazın",
+    "ADDRESS_REQUIRED": "Adresinizi yazın",
+    "BASKET_EMPTY": "En az bir ürün seçin",
+    "CARD_NAME_INVALID": "Kartın üzerindeki adı yazın.",
+    "CARD_NUMBER_INVALID": "Kart numarasını kontrol edin.",
+    "CARD_EXPIRY_INVALID": "Son kullanma tarihini kontrol edin (AA/YY).",
+    "CARD_CVC_INVALID": "3 veya 4 haneli güvenlik kodunu yazın."
+  },
+  "errors": {
+    "NOT_FOUND": "Bulunamadı",
+    "FORBIDDEN": "Buna erişiminiz yok",
+    "UNAUTHORIZED": "Devam etmek için giriş yapın",
+    "VALIDATION_FAILED": "Bazı alanlar geçerli değil",
+    "UNKNOWN": "Bir şeyler ters gitti",
+    "ORDER_CLOSED": "O deneme sona erdi. Öde düğmesine yeniden basın.",
+    "PAYMENT_DECLINED": "Ödeme kabul edilmedi. Kartı kontrol edin veya başka bir kart deneyin.",
+    "CARD_NO_FUNDS": "Kartta yeterli bakiye veya limit yok.",
+    "CARD_EXPIRED": "Bu kartın son kullanma tarihi geçmiş.",
+    "CARD_CVC_WRONG": "Güvenlik kodu (CVC) yanlış.",
+    "CARD_ONLINE_CLOSED": "Bu kart internet alışverişine kapalı. Bankanız açabilir.",
+    "CARD_ASK_BANK": "Bankanız bu ödemeyi reddetti. Nedenini bankanıza sorun veya başka bir kart kullanın.",
+    "BANK_CHECK_FAILED": "Banka doğrulaması tamamlanmadı, bu yüzden ücret alınmadı. Tekrar deneyin.",
+    "PAYMENT_UNAVAILABLE": "Ödeme şu anda yapılamıyor. iyzico deneme anahtarlarınız .env dosyasında mı? Öyleyse birkaç dakika sonra yeniden deneyin.",
+    "RATE_LIMITED": "Kısa sürede çok fazla deneme. Birkaç dakika bekleyip tekrar deneyin.",
+    "WRONG_STEP": "Bu sipariş başka bir aşamaya geçti. Sayfaya tekrar bakın."
+  },
+  "auth": {
+    "signIn": {
+      "title": "Giriş yap",
+      "description": "Hesabınızın e-postasını ve şifresini kullanın.",
+      "email": "E-posta",
+      "password": "Şifre",
+      "submit": "Giriş yap",
+      "submitting": "Giriş yapılıyor…",
+      "forgot": "Şifrenizi mi unuttunuz?",
+      "create": "Hesap oluştur",
+      "mismatch": "Bu e-posta ve şifre eşleşmiyor.",
+      "confirmFirst": "Önce e-posta adresinizi onaylayın: size bir bağlantı gönderdik."
+    },
+    "signUp": {
+      "title": "Hesap oluştur",
+      "description": "Adresinizi onaylamanız için size bir e-posta göndereceğiz.",
+      "name": "Ad",
+      "email": "E-posta",
+      "password": "Şifre",
+      "submit": "Hesap oluştur",
+      "submitting": "Oluşturuluyor…",
+      "haveAccount": "Zaten hesabınız var mı?",
+      "signInLink": "Giriş yap",
+      "failed": "Hesap oluşturulamadı. Tekrar deneyin.",
+      "demoSite": "Bu demoda kayıt kapalı. Size verilen demo girişini kullanın.",
+      "checkEmailTitle": "E-postanızı kontrol edin",
+      "checkEmailLink": "{email} adresine bir bağlantı gönderdik. Adresinizi onaylamak ve giriş yapmak için bağlantıya basın."
+    },
+    "forgot": {
+      "title": "Şifrenizi mi unuttunuz?",
+      "prompt": "Yeni bir şifre seçmeniz için size e-postayla bir bağlantı göndereceğiz.",
+      "sent": "Bu adresin bir hesabı varsa, bağlantı yolda.",
+      "email": "E-posta",
+      "submit": "Bağlantıyı gönder",
+      "submitting": "Gönderiliyor…"
+    },
+    "reset": {
+      "title": "Yeni bir şifre seçin",
+      "description": "En az {min} karakter.",
+      "label": "Yeni şifre",
+      "submit": "Şifreyi kaydet",
+      "submitting": "Kaydediliyor…",
+      "expired": "Bu bağlantının süresi doldu veya daha önce kullanıldı. Yeni bir bağlantı isteyin.",
+      "invalidTitle": "Bu bağlantı geçerli değil",
+      "askNew": "Yeni bir bağlantı iste"
+    },
+    "verify": {
+      "pageTitle": "E-postanızı onaylayın",
+      "title": "E-postanızı kontrol edin",
+      "sent": "{email} adresine {length} haneli bir kod gönderdik.",
+      "codeLabel": "E-postadaki kod",
+      "checking": "Kontrol ediliyor…",
+      "wrong": "Bu kod yanlış veya süresi dolmuş. E-postayı kontrol edin ya da yeni bir kod isteyin.",
+      "tooMany": "Çok fazla deneme yapıldı. Birkaç dakika bekleyip tekrar deneyin.",
+      "sendFailed": "Şu anda kod gönderemedik. Bir dakika sonra tekrar deneyin.",
+      "resendIn": "{seconds} sn sonra yeni kod gönder",
+      "resend": "Yeni kod gönder"
+    },
+    "social": {
+      "continue": "{provider} ile devam et",
+      "opening": "Açılıyor…",
+      "or": "veya"
+    }
+  },
+  "demo": {
+    "banner": "Bu bir demo sitesidir. Eklediğiniz her şey her saat silinir.",
+    "backSoon": {
+      "title": "Birazdan döneceğiz",
+      "text": "Demo, verilerini başlangıca döndürüyor. Bu sayfa kendiliğinden yenilenir."
+    }
+  },
+  "dashboard": {
+    "nav": {
+      "overview": "Genel bakış",
+      "todos": "Görevler",
+      "users": "Kullanıcılar",
+      "files": "Dosyalar",
+      "products": "Ürünler",
+      "shop": "Mağaza",
+      "sales": "Satışlar"
+    },
+    "signOut": "Çıkış yap",
+    "overview": {
+      "greeting": "Merhaba, {name}",
+      "intro": "Burası başlangıç noktanız. Bu sayfayı kendi sayfanızla değiştirin.",
+      "yourTodos": "Görevleriniz",
+      "openList": "Listeyi aç"
+    },
+    "forbidden": {
+      "title": "Bu sayfaya erişiminiz yok",
+      "hint": "Erişmeniz gerektiğini düşünüyorsanız bir yöneticiye danışın.",
+      "back": "Panele dön"
+    }
+  },
+  "todos": {
+    "title": "Görevler",
+    "intro": "Bir form (react-hook-form + Zod), bir tablo (TanStack Table v9) ve API ile paylaşılan veritabanı paketi.",
+    "search": "Görevlerde ara",
+    "new": "Yeni görev",
+    "add": "Ekle",
+    "newTitle": "Yeni görev",
+    "newDescription": "Ne yapılması gerekiyor?",
+    "editTitle": "Görevi düzenle",
+    "editDescription": "Başlığı değiştirin.",
+    "titleLabel": "Başlık",
+    "columns": {
+      "done": "Tamam",
+      "title": "Başlık",
+      "added": "Eklenme",
+      "actions": "İşlemler"
+    },
+    "emptyAll": "Henüz bir şey yok. İlk görevinizi ekleyin.",
+    "emptySearch": "\"{q}\" ile eşleşen görev yok.",
+    "summary": "{total, plural, =0 {0 görev} one {# görev} other {# görev}} · sayfa {page} / {last}",
+    "markDone": "\"{title}\" görevini tamamlandı olarak işaretle",
+    "markNotDone": "\"{title}\" görevini tamamlanmadı olarak işaretle",
+    "editAction": "Düzenle",
+    "deleteAction": "Sil",
+    "added": "Eklendi",
+    "saved": "Kaydedildi",
+    "deleted": "Silindi"
+  },
+  "files": {
+    "title": "Dosyalar",
+    "intro": "Görseller tarayıcınızdan doğrudan depolamaya gider; ardından arka planda web boyutunda kopyaları hazırlanır.",
+    "dropLabel": "Görselleri buraya sürükleyin ya da seçmek için tıklayın",
+    "dropDescription": "JPEG, PNG, WebP, AVIF veya GIF. Her biri en fazla 10 MB, tek seferde 10 adet.",
+    "dropActive": "Yüklemek için bırakın",
+    "uploaded": "{count, plural, one {# görsel yüklendi} other {# görsel yüklendi}}",
+    "uploadFailed": "Yükleme başarısız oldu. Dosyayı kontrol edip tekrar deneyin.",
+    "empty": "Henüz görsel yok. Yukarıya bir tane bırakın.",
+    "statuses": {
+      "processing": "İşleniyor…",
+      "ready": "Hazır",
+      "failed": "Başarısız"
+    },
+    "size": "{width} × {height}"
+  },
+  "users": {
+    "title": "Kullanıcılar",
+    "intro": "Hesabı olan herkes. Yöneticiler buradan rol değiştirebilir.",
+    "searchPlaceholder": "Ad veya e-posta ile ara",
+    "searchLabel": "Kullanıcıları ad veya e-posta ile ara",
+    "columns": {
+      "name": "Ad",
+      "email": "E-posta",
+      "role": "Rol",
+      "joined": "Katılma"
+    },
+    "unverified": "onaylanmamış",
+    "you": "{role} (siz)",
+    "emptyAll": "Henüz kullanıcı yok.",
+    "emptySearch": "\"{q}\" ile eşleşen kullanıcı yok.",
+    "summary": "{total, plural, =0 {0 kullanıcı} one {# kullanıcı} other {# kullanıcı}} · sayfa {page} / {last}",
+    "roleChanged": "{name} artık {role}",
+    "roleFailed": "Rol değiştirilemedi",
+    "roles": {
+      "admin": "yönetici",
+      "user": "kullanıcı"
+    }
+  },
+  "mobile": {
+    "settings": "Ayarlar",
+    "restartHint": "Dil değişikliğini tamamlamak için uygulamayı kapatıp yeniden açın."
+  },
+  "products": {
+    "title": "Ürünler",
+    "intro": "Ada, açıklamaya veya koda göre arayın. Yarım kelimeler ve küçük yazım hataları sorun değil.",
+    "searchLabel": "Ürünlerde ara",
+    "searchPlaceholder": "Ürün ara",
+    "clear": "Aramayı temizle",
+    "searching": "Aranıyor…",
+    "failed": "Arama yapılamadı. Tekrar deneyin.",
+    "noMatches": "Eşleşen yok.",
+    "closeSuggestions": "Tam eşleşme yok. Bunlar yakın:",
+    "close": "“{q}” için tam eşleşme yok. Yakın sonuçlar gösteriliyor.",
+    "nothing": "“{q}” ile eşleşen yok.",
+    "empty": "Henüz ürün yok.",
+    "summary": "{total, plural, =0 {Ürün yok} one {# ürün} other {# ürün}} · sayfa {page} / {last}",
+    "submit": "Ara",
+    "pagination": "Sayfalar"
+  },
+  "shop": {
+    "title": "Mağaza",
+    "intro": "iyzico'nun deneme ortamı üzerinden kartla ödeme alan bir demo mağaza. Ürünlerini packages/contracts/src/order.ts içinde değiştirin.",
+    "sandbox": "Deneme ortamı: yalnızca iyzico'nun test kartlarıyla ödeyin (README'ye bakın), gerçek kart kullanmayın.",
+    "signInToBuy": "Satın almak için giriş yapın",
+    "dashboard": "Panel",
+    "items": "Ürünler",
+    "quantity": "{name} adedi",
+    "price": "tanesi {price}",
+    "details": "Teslimat bilgileri",
+    "firstName": "Ad",
+    "lastName": "Soyad",
+    "phone": "Cep telefonu",
+    "phoneHint": "0532 123 45 67 gibi bir Türkiye cep numarası.",
+    "city": "Şehir",
+    "address": "Adres",
+    "addressHint": "Sokak, bina ve daire numarası.",
+    "payment": "Ödeme",
+    "secure": "Bankanız, tutar çekilmeden önce SMS ile gelen bir kod isteyebilir.",
+    "cardHolder": "Kartın üzerindeki ad",
+    "cardNumber": "Kart numarası",
+    "cardExpiry": "Son kullanma tarihi",
+    "cardCvc": "Güvenlik kodu (CVC)",
+    "cardType": {
+      "CREDIT_CARD": "Kredi kartı",
+      "DEBIT_CARD": "Banka kartı",
+      "PREPAID_CARD": "Ön ödemeli kart"
+    },
+    "summary": "Sipariş özeti",
+    "total": "Toplam",
+    "placing": "Bankanız açılıyor…",
+    "pay": "{amount} öde"
+  },
+  "orders": {
+    "title": "Siparişlerim",
+    "intro": "Verdiğiniz tüm siparişler, en yeniden eskiye.",
+    "empty": "Henüz siparişiniz yok.",
+    "shopNow": "Mağazaya git",
+    "columns": {
+      "number": "Sipariş",
+      "status": "Durum",
+      "total": "Toplam",
+      "placed": "Tarih"
+    },
+    "view": "{number} numaralı siparişi gör",
+    "back": "Siparişlerime dön",
+    "heading": "Sipariş {number}",
+    "placedOn": "{date} tarihinde verildi",
+    "items": "Ürünler",
+    "delivery": "Teslimat bilgileri",
+    "total": "Toplam",
+    "status": {
+      "awaiting_payment": "Ödeme bekleniyor",
+      "paid": "Ödendi",
+      "failed": "Ödeme başarısız",
+      "expired": "Süresi doldu",
+      "refunded": "İade edildi"
+    },
+    "waiting": "Banka bekleniyor. Bu sayfa kendiliğinden güncellenir.",
+    "paidNote": "Ödendi. Teşekkürler!",
+    "failedNote": "Ödeme gerçekleşmedi. Ücret alınmadı.",
+    "expiredNote": "Bu sipariş ödenmeden süresi doldu. Ücret alınmadı.",
+    "refundedNote": "Bu siparişin tutarı iade edildi.",
+    "refund": {
+      "title": "İade",
+      "due": "Gönderilmeyi bekliyor",
+      "sent": "Gönderildi",
+      "check": "Ödeme şirketinden henüz yanıt yok: kontrol ediliyor"
+    },
+    "tryAgain": "Tekrar sipariş ver"
+  },
+  "sales": {
+    "title": "Satışlar",
+    "intro": "Tüm siparişler. İade, ödemenin tamamını müşterinin kartına geri verir.",
+    "searchPlaceholder": "Sipariş numarası veya e-posta ile ara",
+    "searchLabel": "Siparişleri sipariş numarası veya e-posta ile ara",
+    "emptyAll": "Henüz sipariş yok.",
+    "emptySearch": "\"{q}\" ile eşleşen sipariş yok.",
+    "summary": "{total, plural, =0 {0 sipariş} one {# sipariş} other {# sipariş}} · sayfa {page} / {last}",
+    "columns": {
+      "number": "Sipariş",
+      "customer": "Müşteri",
+      "status": "Durum",
+      "total": "Toplam",
+      "placed": "Tarih",
+      "actions": "İşlemler"
+    },
+    "refund": "İade et",
+    "refundTitle": "{number} numaralı sipariş iade edilsin mi?",
+    "refundBody": "{total} müşterinin kartına geri döner. Bu işlem geri alınamaz.",
+    "refundConfirm": "{total} iade et",
+    "refundSent": "İade başlatıldı",
+    "refundFailed": "İade başlatılamadı"
+  }
+}

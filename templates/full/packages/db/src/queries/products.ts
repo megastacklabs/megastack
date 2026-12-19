@@ -38,6 +38,7 @@ const wordQuery = (word: string) =>
       sql`websearch_to_tsquery('english', ${word})`,
       // @feature i18n
       sql`websearch_to_tsquery('arabic', ${word})`,
+      sql`websearch_to_tsquery('turkish', ${word})`,
       // @end
       sql`to_tsquery('simple', ${fold(sql`${word}`)} || ':*')`,
     ],

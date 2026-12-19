@@ -7,6 +7,16 @@ import { imageJob } from "@workspace/queue"
 import { processImage } from "./image"
 // @end
 import { QUEUE, todoCreatedJob } from "@workspace/queue"
+// @feature demo
+import { demoResetAllowed } from "@workspace/contracts"
+import { resetDemo } from "@workspace/db/demo"
+import { DEMO_RESETTING } from "@workspace/queue/demo"
+// @end
+// @feature payment
+import { sweepUnpaid } from "@workspace/db/queries/payments"
+import { sendDueRefunds } from "@workspace/db/queries/refunds"
+import { iyzicoFromEnv } from "@workspace/payments"
+// @end
 import { env } from "./env"
 
 /**
@@ -53,11 +63,61 @@ function isLastAttempt(job: Job) {
 }
 // @end
 
+// @feature demo
+// The DEMO SITE only: every hour the data goes back to the start. `demoResetAllowed` wants DEMO_SITE=true AND a database
+// called `..._demo`; anywhere else this is never even scheduled. The Redis key lets one worker do it, and keeps a restart
+// soon after a reset from wiping twice.
+let demoReset: ReturnType<typeof setInterval> | undefined
+if (demoResetAllowed(process.env.DEMO_SITE, env.DATABASE_URL)) {
+  const reset = async () => {
+    if (!(await connection.set("demo-reset", "1", "EX", 55 * 60, "NX"))) return
+    try {
+      await connection.set(DEMO_RESETTING, "1", "EX", 30 * 60) // the web says "back in a minute"; it ends by itself if this worker dies
+      console.log("[worker] demo site: putting the data back to the start")
+      await resetDemo()
+      console.log("[worker] demo site: done")
+    } catch (error) {
+      console.error("[worker] the demo reset failed, the next one is in an hour (or when the worker restarts):", error instanceof Error ? error.message : error)
+      await connection.del("demo-reset").catch(() => {}) // a restart after the fix must not wait for the lock
+    } finally {
+      await connection.del(DEMO_RESETTING).catch(() => {})
+    }
+  }
+  void reset()
+  demoReset = setInterval(reset, 60 * 60_000)
+}
+// @end
+
+// @feature payment
+// Every minute: ask iyzico about payments whose answer never came, expire orders nobody paid, send the refunds still owed.
+// Without the sandbox keys there is nobody to ask: old unpaid orders still expire.
+const iyzico = iyzicoFromEnv()
+let sweeping = false
+const paymentSweep = setInterval(async () => {
+  if (sweeping) return // a slow minute does not start a second one on top of itself
+  sweeping = true
+  try {
+    await sweepUnpaid(iyzico)
+    if (iyzico) await sendDueRefunds(iyzico)
+  } catch (error) {
+    console.error("[worker] the payment sweep failed, the next one is in a minute:", error instanceof Error ? error.message : error)
+  } finally {
+    sweeping = false
+  }
+}, 60_000)
+// @end
+
 console.log(`[worker] listening on: ${workers.map((w) => w.name).join(", ")}`)
 
 // Finish the jobs that are running, then leave: a deploy must not cut a job in half.
 async function shutdown(signal: string) {
   console.log(`[worker] ${signal}: draining`)
+  // @feature demo
+  clearInterval(demoReset)
+  // @end
+  // @feature payment
+  clearInterval(paymentSweep)
+  // @end
   await Promise.all(workers.map((w) => w.close()))
   await connection.quit()
   process.exit(0)

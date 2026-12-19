@@ -1,14 +1,16 @@
 # Deploying with Docker
 
-Three files do the work. This page says what each one is for, then walks through a first deploy.
+These files do the work. This page says what each one is for, then walks through a first deploy.
 
 | File | What it does | When it runs |
 |---|---|---|
 | `Dockerfile` (repo root) | Builds one image per app (`web`, `api`, `worker`) from the same file | When you build |
 | `deploy/entrypoint.mjs` | The first thing every container runs: checks its settings, applies database migrations, starts the app | Every time a container starts |
 | `deploy/release.mjs` | Builds the images, pushes them to your registry, asks your host to deploy them | When you run `pnpm release` |
+| `.github/workflows/release.yml` | Runs `release.mjs` on GitHub's machines, so you do not build on your own computer | When you push to `main` |
 
-You can use the `Dockerfile` alone. The two scripts make it safe (`entrypoint.mjs`) and one command (`release.mjs`).
+You can use the `Dockerfile` alone. The scripts make it safe (`entrypoint.mjs`) and one command (`release.mjs`); the workflow
+makes it zero commands.
 
 ## The Dockerfile
 
@@ -64,7 +66,8 @@ pnpm release api      # only the ones you name
 ```
 
 It builds the images on your machine, tags each one with the git commit (`:a1b2c3d`) and `:latest`, pushes them, and
-then calls your host's deploy webhooks. It refuses to run with uncommitted changes, so a tag always matches a commit.
+then calls your host's deploy webhooks. It refuses to run with uncommitted changes, so a tag always matches a commit,
+and when no migration creates the tables yet (run `pnpm first-run`, then commit `packages/db/drizzle`).
 
 | Variable | Needed | What it is |
 |---|---|---|
@@ -80,6 +83,30 @@ more memory than serving). The server only pulls finished images.
 
 **To roll back**, point the app at an older commit tag in your host's settings.
 
+## Build on GitHub
+
+`.github/workflows/release.yml` does what `pnpm release` does, on GitHub's machines, each time you push to `main` (and
+when you press "Run workflow" on the repository's Actions page). It runs the same `deploy/release.mjs`, so the images
+have the same names and tags, and it pushes them to GitHub's own registry, `ghcr.io/<your GitHub name>`. There is no
+login to set up: GitHub gives the workflow a token for that.
+
+**Turn it on** in the repository's Settings, under *Secrets and variables*, *Actions*:
+
+| Where | Name | What |
+|---|---|---|
+| Variables | `NEXT_PUBLIC_API_URL` | The address the browser uses for the API. **Until you set it the workflow does nothing**: each run shows as skipped. |
+| Variables | `RELEASE_PLATFORM` | Only when your server is not an ordinary amd64 one, for example `linux/arm64`. |
+| Secrets | `DEPLOY_HOOK_<APP>` (`DEPLOY_HOOK_WEB`, `DEPLOY_HOOK_API`, ...) | Optional: your host's deploy webhooks. They are secrets, because anyone who has the address can start a deploy. |
+
+**Your host must be allowed to pull the images.** A new image on `ghcr.io` is usually private. Give your host a registry
+login (`ghcr.io`, your GitHub name, and a *classic* personal access token that has only `read:packages`), or make the
+package public on its GitHub page. A public image can be read by anyone: it holds your built code but no settings,
+because those are given to the container when it runs.
+
+Two pushes in a row are built one after the other, so `:latest` always ends on the newest commit. Nothing is cached
+between runs, so every push builds every app again; on a private repository that uses the free Actions minutes of your
+plan. To build only now and then, change `on:` in the workflow to `workflow_dispatch:` alone.
+
 ## A first deploy, step by step
 
 1. Create a Postgres database and a Redis on your host.
@@ -88,6 +115,7 @@ more memory than serving). The server only pulls finished images.
    ```bash
    REGISTRY=ghcr.io/you NEXT_PUBLIC_API_URL=https://api.example.com pnpm release
    ```
+   Or let GitHub do it: push to `main` after setting the variable in "Build on GitHub" above.
 4. On your host, create one app per image and give each the variables from `.env.example` with production values:
    - a new `BETTER_AUTH_SECRET` (32+ random characters), never the example one;
    - `WEB_URL` and `API_URL` = your public addresses;

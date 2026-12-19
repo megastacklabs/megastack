@@ -10,6 +10,12 @@ import { products } from "./routes/products"
 // @feature roles
 import { admin } from "./routes/admin"
 // @end
+// @feature payment
+import { adminOrders } from "./routes/admin-orders"
+import { cards } from "./routes/cards"
+import { orders } from "./routes/orders"
+import { payments } from "./routes/payments"
+// @end
 
 const app = new Hono()
 
@@ -55,6 +61,12 @@ const routes = app
   // @end
   // @feature roles
   .route("/api/v1/admin", admin)
+  // @end
+  // @feature payment
+  .route("/api/v1/admin/orders", adminOrders)
+  .route("/api/v1/cards", cards)
+  .route("/api/v1/orders", orders)
+  .route("/api/v1/payments", payments)
 // @end
 
 /** Lets a client get typed calls with `hc<AppType>()` if you want them. */

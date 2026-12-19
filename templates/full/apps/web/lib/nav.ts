@@ -5,6 +5,9 @@ import { PackageSearch } from "lucide-react"
 // @feature uploads
 import { ImageIcon } from "lucide-react"
 // @end
+// @feature payment
+import { ShoppingBag, Wallet } from "lucide-react"
+// @end
 import type { Messages } from "@workspace/i18n"
 // @feature roles
 import type { Permission } from "@workspace/contracts"
@@ -32,6 +35,10 @@ export const NAV: NavItem[] = [
   // @end
   // @feature uploads
   { href: "/dashboard/files", key: "files", icon: ImageIcon },
+  // @end
+  // @feature payment
+  { href: "/shop", key: "shop", icon: ShoppingBag }, // the public shop, outside the dashboard
+  { href: "/dashboard/sales", key: "sales", icon: Wallet, permission: { order: ["read"] } },
   // @end
   // @feature roles
   { href: "/dashboard/users", key: "users", icon: Users, permission: { user: ["list"] } },

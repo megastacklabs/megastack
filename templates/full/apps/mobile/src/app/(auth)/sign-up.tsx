@@ -27,6 +27,9 @@ export default function SignUp() {
       // Where an emailed link leads once the address is confirmed: back into this app.
       callbackURL: Linking.createURL("/"),
     })
+    // @feature demo
+    if (error?.code === "DEMO_SITE") return setMessage(t("auth.signUp.demoSite"))
+    // @end
     if (error) return setMessage(t("auth.signUp.failed"))
     // The same answer whether or not the address already had an account: nobody learns who is registered.
     // @feature social

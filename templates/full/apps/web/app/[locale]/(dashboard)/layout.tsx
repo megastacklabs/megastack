@@ -8,6 +8,9 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from "@workspace/ui/com
 // @feature i18n
 import { LanguageSwitcher } from "@/components/language-switcher"
 // @end
+// @feature demo
+import { DemoBanner } from "@/components/demo-banner"
+// @end
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   // The real session check (proxy.ts only looked for a cookie): asks the API.
@@ -34,7 +37,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </div>
           {/* @end */}
         </header>
-        <main className="flex-1 p-4 md:p-6">{children}</main>
+        <main className="flex flex-1 flex-col gap-4 p-4 md:p-6">
+          {/* @feature demo */}
+          <DemoBanner />
+          {/* @end */}
+          {children}
+        </main>
       </SidebarInset>
     </SidebarProvider>
   )

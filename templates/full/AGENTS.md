@@ -22,6 +22,104 @@ any text may be typed is an `Autocomplete`, which shadcn itself does not have: u
 - After changing Better Auth plugins in `apps/api/src/lib/auth.ts`, run `pnpm auth:generate` (it rewrites the auth schema).
 - `apps/api` and background processes run with `tsx` and are NOT reloaded by `start`: restart them after an edit.
 
+## Tests (`pnpm test`)
+
+- **Write the test first and watch it fail**, then the code. A test that has never failed may not be able to.
+- `pnpm first-run` (services up, migrations written), then `pnpm test`. The database tests build their own database from YOUR
+  migrations (`<database>_test`; `<database>_api_test` for the API tests), so they never touch your data, and a
+  broken migration fails them. One file: `pnpm --filter @workspace/db test test/todos.test.ts`.
+- `packages/contracts/test` needs nothing running. `packages/db/test` runs every query: who sees what, pages, sorting
+  and search. `apps/api/test` calls the app itself (`app.request("/health")`), with no port and no server.
+- **Every database test makes its own person** (`makeUser()` in `packages/db/test/helpers.ts`) and looks only at its
+  own rows: the files share one database, so a test never counts "all" the rows.
+- **`helpers.ts` refuses a database whose name does not end in `_test`.** Keep that: it is what stops a test file run
+  by hand from writing into your data.
+- A runner (`test/run.ts`) sets `process.exitCode` and never calls `process.exit()`: on Windows, Node crashes when it
+  quits while a connection is still closing. A test that opens a connection closes it in `after()`, or the run never ends.
+<!-- @feature e2e -->
+- **Browser tests** (`pnpm test:e2e`, `apps/web/e2e`, Playwright) are separate from `pnpm test`: they need the app and Docker services running, and make one new account per run. A change to a page a test clicks (a label, a button text) changes the test with it. Find things by what a person sees (`getByRole`, `getByLabel`), never by class names. A link must be a real link (`<Link className={buttonVariants(...)}>`), not a `Button` rendered as a link: a screen reader then calls it a button, and the test finds it by the wrong role. Playwright's own output stays out of `apps/web` (`outputDir`): `next dev` reads every file there for CSS class names, and text from a snapshot can break the stylesheet.
+<!-- @end -->
+- `scripts/first-run.test.mjs` checks the rules of `pnpm first-run` (no Docker needed); `pnpm test` runs it first.
+<!-- @feature docker -->
+- `scripts/deploy.test.mjs` checks that the release workflow and `deploy/release.mjs` agree (no Docker needed).
+<!-- @end -->
+<!-- @feature !e2e -->
+- Not covered: signing in, and the web pages. Try those by hand.
+<!-- @end -->
+<!-- @feature e2e -->
+- Not covered by any test: the pages the browser tests do not visit, and the look of a page. Try those by hand.
+<!-- @end -->
+
+<!-- @feature docker -->
+## Release images (`pnpm release`, `.github/workflows/release.yml`)
+
+- **The workflow only calls `deploy/release.mjs`.** Never copy build logic into the YAML: the images from GitHub and from
+  `pnpm release` must stay the same.
+- **A new app** goes into `ALL` in `release.mjs` AND gets a `DEPLOY_HOOK_<APP>` line in the workflow's `env`
+  (`scripts/deploy.test.mjs` fails when they differ).
+- **Deploy hooks are secrets, `NEXT_PUBLIC_API_URL` is a variable.** An empty variable arrives as `""`, so read it with
+  `||`, not `??`.
+- **The registry path must be lower case** (`${GITHUB_REPOSITORY_OWNER,,}`): `ghcr.io` refuses capital letters.
+- `release.mjs` refuses to run when no migration creates the tables: a deploy without them starts an empty database.
+<!-- @end -->
+
+## First run (`pnpm first-run`, `scripts/first-run.mjs`)
+
+- **It only ever touches a database on this computer**: it refuses a `DATABASE_URL` whose host is not `localhost`,
+  `127.0.0.1` or `[::1]` (`isLocalDatabase`), before it starts anything. Never loosen that.
+- **It never changes an existing `.env`.** A missing one is made from `.env.example`, with a new random sign-in secret.
+- **It writes the first migration only when none creates the tables** (`hasMigrations` looks for `CREATE TABLE`, not for
+  drizzle's journal: with search a new project already has a journal). It then applies migrations, nothing else.
+- **A new service in `compose.yaml` that publishes a port gets a line in `PORTS`** (`first-run-lib.mjs`), so a taken port
+  is answered with the setting to change.
+- The rules it relies on live in `first-run-lib.mjs` and are tested without Docker (`scripts/first-run.test.mjs`):
+  change them test first. Tooling here is Node, not a shell script.
+
+<!-- @feature demo -->
+## Demo site (`packages/db/src/demo.ts`)
+
+- **Never loosen the two locks** (`demoResetAllowed` in `packages/contracts/src/demo.ts`): `DEMO_SITE` exactly `"true"`
+  AND a database whose name ends in `_demo`. The reset deletes everything, so a site that is not a demo must never run it.
+  `resetDemo()` reads both itself; do not add a parameter that skips them.
+- **A reset empties every table not on `KEEP`** (the sign-in tables). A new table needs no change. A table that must
+  survive a reset goes on `KEEP`, and that is a decision to explain in the pull request.
+- **What a visitor sees after a reset is `seedDemo()`.** When you add a page that needs data to look alive, seed it there.
+- **The shared logins are `DEMO_LOGINS`** (`packages/contracts/src/demo.ts`); their passwords come from settings
+  (`pnpm --filter @workspace/api demo-logins`), never from code or the seed.
+- **What a demo refuses is one function** (`demoBlocks` in `apps/api/src/lib/demo.ts`, used by the `hooks.before` in
+  `lib/auth.ts`). A new Better Auth route that changes a password, an email address or an account goes in
+  `DEMO_LOCKED_PATHS` and gets a line in `apps/api/test/demo.test.ts`.
+- The worker schedules the reset (`apps/worker/src/index.ts`); the Redis key `demo-reset` makes one worker do it, and
+  `demo-resetting` is what the web's `proxy.ts` reads to show `/back-soon`. Test it by hand: delete `demo-reset`,
+  restart the worker.
+<!-- @end -->
+
+<!-- @feature payment -->
+## Payments (`packages/payments`, `packages/db/src/queries/{orders,payments,refunds}.ts`)
+
+- **Never use iyzico's hosted payment form** (Checkout Form). It has no Arabic. The card form is ours
+  (`apps/web/components/payment`) and calls iyzico's API through `apps/api`.
+- **A card number never reaches a log, an error message, a database column or the web server.** It goes from the browser to
+  `POST /api/v1/orders/:number/pay` and on to iyzico, nothing else. The form fields have **no `name`** on purpose. `apps/api/test/orders.test.ts`
+  checks the logs. A real client has to meet PCI DSS.
+- **Never ask a customer for an identity number.** iyzico's API wants the field; `packages/payments` sends a fixed test value.
+- **The server sets every price** (`lineTotals` in `packages/contracts/src/order.ts`). The browser sends item ids and
+  quantities only. Money is a string of kuruş-exact decimals: use `toKurus`/`fromKurus`, never floats.
+- **The browser is never believed that a payment worked.** An order becomes `paid` only after the API asked iyzico
+  (`checkPayment`) and the amount, the order and the currency matched. The callback and the webhook only trigger that
+  question. A payment that may have been taken is never expired by the sweep.
+- **A refund is written as `due` in the same transaction that owes it, then sent** (`refundNow`, and the worker's
+  `sendDueRefunds` for the ones iyzico did not answer). Whole refunds only, one per order, sent once (the reference is the refund's id).
+- **Only sandbox keys.** `create-megastack` refuses keys that do not start with `sandbox-`, and `.env` is the only place keys go
+  (never `.env.example`, never a log). Only `apps/api` and `apps/worker` read them.
+- **Tests run against a fake iyzico** (`apps/api/test/orders.test.ts`, `packages/db/test/shop-helpers.ts`), never the real one. A new payment
+  rule gets its test first, then break the code and watch it fail.
+- **Customers use the public shop, staff use the dashboard.** `/shop` and `/orders` live in `apps/web/app/[locale]/(shop)` with their
+  own header (`components/payment/shop-header.tsx`); Sales stays in `(dashboard)/dashboard/sales` (`order:read`). Orders need a signed-in
+  user, so `/orders` is behind `requireSession`; `/shop` is open and shows the buy form only to a signed-in person.
+- New texts go in every language (`shop`, `orders`, `sales`, `errors`, `validation`).
+<!-- @end -->
+
 ## Forms
 
 - **Every form uses react-hook-form with a Zod schema from `packages/contracts`, in the web app AND in the mobile
@@ -89,6 +187,12 @@ The pattern for a search box over things people browse (products, places). Admin
 - `proxy.ts` only checks that a session COOKIE exists. The real check is `requireSession()` in the dashboard layout.
 - A form that JavaScript submits still needs `method="post"`: a GET fallback would put the password in the address bar.
 - The layout with `<html>` must be the one that reads the language; do not add another layout above it.
+<!-- @feature i18n -->
+- **A new language** (English, Arabic and Turkish come with the project) is: its code in `locales` and its name in `localeNames`
+  (`packages/i18n/src/config.ts`), a `messages/<code>.json` and its import in `src/index.ts` (`node packages/i18n/check-messages.mjs`
+  compares it with English), the code in `CFBundleLocalizations` (`apps/mobile/app.json`), its plural line in
+  `apps/mobile/src/lib/translate.ts`, and its search setting (the two bullets about search above).
+<!-- @end -->
 - If Turbopack shows old code from a workspace package, delete `apps/web/.next` and restart `pnpm dev`.
 
 ## UI (shadcn on base-ui, in `packages/ui`)

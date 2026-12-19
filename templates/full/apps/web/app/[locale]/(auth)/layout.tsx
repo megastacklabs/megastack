@@ -1,6 +1,9 @@
 // @feature i18n
 import { LanguageSwitcher } from "@/components/language-switcher"
 // @end
+// @feature demo
+import { DemoBanner } from "@/components/demo-banner"
+// @end
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -10,7 +13,12 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <LanguageSwitcher />
       </div>
       {/* @end */}
-      <div className="w-full max-w-sm">{children}</div>
+      <div className="flex w-full max-w-sm flex-col gap-4">
+        {/* @feature demo */}
+        <DemoBanner />
+        {/* @end */}
+        {children}
+      </div>
     </main>
   )
 }

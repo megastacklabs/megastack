@@ -18,6 +18,13 @@ dist
 .env.local
 .env.*.local
 
+# @feature e2e
+# browser tests: the saved sign-in (a real session) and what a run leaves behind
+apps/web/e2e/.auth/
+apps/web/test-results/
+apps/web/playwright-report/
+# @end
+
 # misc
 .DS_Store
 *.pem

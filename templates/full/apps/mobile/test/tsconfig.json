@@ -1,0 +1,8 @@
+{
+  // The tests run in Node, so they get Node's types. The app itself (tsconfig.json one folder up) does not have them:
+  // they would clash with React Native's own (setTimeout, for one).
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["*.ts"],
+  "exclude": []
+}

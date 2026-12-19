@@ -12,8 +12,10 @@
     "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
     "start": "tsx --env-file-if-exists=../../.env src/index.ts",
     "check-types": "tsc --noEmit",
+    "test": "tsx --env-file-if-exists=../../.env test/run.ts",
     "lint": "eslint",
-    "auth:generate": "pnpm dlx auth@latest generate --config ./src/lib/auth.ts --output ../../packages/db/src/schema/auth.ts --yes"
+    "auth:generate": "pnpm dlx auth@latest generate --config ./src/lib/auth.ts --output ../../packages/db/src/schema/auth.ts --yes",
+    "demo-logins": "tsx --env-file-if-exists=../../.env src/demo-logins.ts"
   },
   "dependencies": {
     "@better-auth/expo": "1.7.18",
@@ -23,6 +25,7 @@
     "@workspace/contracts": "workspace:*",
     "@workspace/db": "workspace:*",
     "@workspace/emails": "workspace:*",
+    "@workspace/payments": "workspace:*",
     "@workspace/queue": "workspace:*",
     "better-auth": "1.7.18",
     "hono": "4.13.18",

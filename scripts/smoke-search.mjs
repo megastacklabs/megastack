@@ -95,7 +95,8 @@ assert.equal(new Set([...one.items, ...two.items].map((p) => p.id)).size, one.to
 assert.equal((await overApi(cookie, { q: "a".repeat(101) })).status, 400, "API: too long is refused")
 assert.equal((await overApi(cookie, { pageSize: "500" })).status, 400, "API: the page size has a limit")
 
-// with the Languages feature: Arabic words, spellings and digits, and English on the Arabic page
+// with the Languages feature: Arabic words, spellings and digits, and English on the Arabic page; Turkish words, the
+// letters people type without their marks (ı ş ö İ), and English on the Turkish page
 if ((await fetch(`${WEB}/ar/login`)).status === 200) {
   await finds("سماعات", "AUD-HP1", "ar")
   await finds("لوحه", "KEY-MEC", "ar") // stored with ة
@@ -104,6 +105,17 @@ if ((await fetch(`${WEB}/ar/login`)).status === 200) {
   const english = (await search("headphones", "ar")).items.find((p) => p.code === "AUD-HP1")
   assert.match(english?.name ?? "", /سماعات/, "an English word on the Arabic page answers with the Arabic name")
   await same("لوحه", "ar")
+
+  await finds("kulaklık", "AUD-HP1", "tr")
+  await finds("kulaklik", "AUD-HP1", "tr") // typed without the dotless ı
+  await finds("sarj", "CHG-20W", "tr") // stored with ş
+  await finds("hoparlor", "AUD-SPK", "tr") // stored with ö
+  await finds("ince", "CAS-PHN", "tr") // stored as "İnce", with a capital dotted İ
+  await finds("klavyeler", "KEY-MEC", "tr") // another form of the word: klavye + ler
+  assert.ok((await codes("kulaklk", "tr")).includes("AUD-HP1"), "a Turkish typo")
+  const turkish = (await search("headphones", "tr")).items.find((p) => p.code === "AUD-HP1")
+  assert.match(turkish?.name ?? "", /kulaklık/, "an English word on the Turkish page answers with the Turkish name")
+  await same("kulaklik", "tr")
 }
 
 console.log("smoke-search: all checks passed")

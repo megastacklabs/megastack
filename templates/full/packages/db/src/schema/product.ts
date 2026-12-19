@@ -7,10 +7,12 @@ import { customType, index, pgTable, primaryKey, text, timestamp, uuid, type Any
  */
 
 // Characters that people type in more than one way. `translate` turns each into the one at the same place in FOLD_TO
-// and DROPS the rest: Arabic alif and ta marbuta spellings, Arabic digits, vowel marks and the stretching line.
+// and DROPS the rest: Arabic alif and ta marbuta spellings, Arabic digits, Turkish letters (so "sarj" finds "şarj",
+// and "ı" and "İ" are both "i"), Arabic vowel marks and the stretching line, and the dot (U+0307) that some
+// databases leave behind when they lowercase "İ".
 export const FOLD_FROM =
-  "أإآةى٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹" + "ـًٌٍَُِّْٰ"
-export const FOLD_TO = "اااهي01234567890123456789"
+  "أإآةى٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹" + "ışğüöçİâîû" + "ـًٌٍَُِّْٰ" + "\u0307"
+export const FOLD_TO = "اااهي01234567890123456789" + "isguociaiu"
 
 /** Text as the search compares it. Both the stored columns and what a person types go through this. */
 export const fold = (value: SQL | AnyPgColumn): SQL =>
@@ -56,6 +58,7 @@ export const productText = pgTable(
           sql`when 'en' then 'english'::regconfig`,
           // @feature i18n
           sql`when 'ar' then 'arabic'::regconfig`,
+          sql`when 'tr' then 'turkish'::regconfig`,
           // @end
           sql`else 'simple'::regconfig end`,
         ],

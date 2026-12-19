@@ -8,11 +8,17 @@ import { ac, roles, DEFAULT_ROLE, ADMIN_ROLES } from "@workspace/contracts"
 // @feature mobile
 import { expo } from "@better-auth/expo"
 // @end
+// @feature demo
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api"
+// @end
 import { db, schema } from "@workspace/db"
 // @feature social
 import { emailOTP } from "better-auth/plugins"
 // @end
 import { CLIENT_IP_HEADER } from "./client-ip"
+// @feature demo
+import { DEMO_LOCKED_PATHS, demoBlocks } from "./demo"
+// @end
 import { env } from "./env"
 import { redis } from "./redis"
 import { sendAuthLink } from "./mailer"
@@ -94,6 +100,19 @@ export const auth = betterAuth({
     ...(isDev ? ["exp://"] : []),
     // @end
   ],
+
+  // @feature demo
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      // Only the routes that change a person's way in need to know WHO (the session's person, or the one named in the body).
+      const body = ctx.body as { email?: unknown } | undefined
+      const who = DEMO_LOCKED_PATHS.has(ctx.path)
+        ? ((await getSessionFromCtx(ctx as Parameters<typeof getSessionFromCtx>[0]).catch(() => null))?.user.email ?? body?.email)
+        : undefined
+      if (demoBlocks(ctx.path, who)) throw new APIError("FORBIDDEN", { code: "DEMO_SITE", message: "This is a demo site." })
+    }),
+  },
+  // @end
 
   session: { storeSessionInDatabase: true },
   advanced: {

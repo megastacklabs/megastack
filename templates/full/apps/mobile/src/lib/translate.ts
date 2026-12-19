@@ -5,6 +5,7 @@ import "@formatjs/intl-pluralrules/polyfill.js"
 import "@formatjs/intl-pluralrules/locale-data/en.js"
 // @feature i18n
 import "@formatjs/intl-pluralrules/locale-data/ar.js"
+import "@formatjs/intl-pluralrules/locale-data/tr.js"
 // @end
 import { createTranslator, type AbstractIntlMessages } from "use-intl/core"
 

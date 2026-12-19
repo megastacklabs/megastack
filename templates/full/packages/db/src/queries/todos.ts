@@ -26,7 +26,8 @@ export async function listTodos(userId: string, input: TodoListInput) {
     ? or(
         matches("english", todo.title, input.q),
         // @feature i18n
-        matches("arabic", todo.title, input.q)
+        matches("arabic", todo.title, input.q),
+        matches("turkish", todo.title, input.q)
         // @end
       )
     : undefined

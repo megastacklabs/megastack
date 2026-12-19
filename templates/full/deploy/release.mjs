@@ -25,6 +25,8 @@
  */
 import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
+import { fileURLToPath } from "node:url"
+import { hasMigrations } from "../scripts/first-run-lib.mjs"
 
 const ALL = [
   "web",
@@ -42,7 +44,13 @@ if (unknown.length) stop(`unknown app: ${unknown.join(", ")} (choose from ${ALL.
 const missing = ["REGISTRY", ...(targets.includes("web") ? ["NEXT_PUBLIC_API_URL"] : [])].filter((key) => !process.env[key])
 if (missing.length) stop(`missing environment variables: ${missing.join(", ")}`)
 const registry = process.env.REGISTRY.replace(/\/$/, "")
-const platform = process.env.RELEASE_PLATFORM ?? "linux/amd64"
+// ||, not ??: GitHub gives an unset variable as an empty string
+const platform = process.env.RELEASE_PLATFORM || "linux/amd64"
+
+// Without them the api image starts with an empty database and every page fails. `pnpm first-run` writes them.
+if (!hasMigrations(fileURLToPath(new URL("../packages/db/drizzle", import.meta.url)))) {
+  stop("no migration creates the tables yet: run pnpm first-run (or pnpm db:generate) and commit packages/db/drizzle")
+}
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim()
 // An image is a commit, never "whatever was on my disk": its tag must mean something when you roll back.
@@ -54,7 +62,9 @@ for (const target of targets) {
   const image = `${registry}/${name}-${target}`
   console.log(`\n> ${target}: building ${image}:${commit}`)
   const buildArgs = target === "web" ? ["--build-arg", `NEXT_PUBLIC_API_URL=${process.env.NEXT_PUBLIC_API_URL}`] : []
-  docker("build", "--platform", platform, "--target", target, "-t", `${image}:${commit}`, "-t", `${image}:latest`, ...buildArgs, ".")
+  // On GitHub (the workflow sets GITHUB_REPOSITORY) this links the image to the repository, so the workflow may push it again.
+  const source = process.env.GITHUB_REPOSITORY ? ["--label", `org.opencontainers.image.source=https://github.com/${process.env.GITHUB_REPOSITORY}`] : []
+  docker("build", "--platform", platform, "--target", target, "-t", `${image}:${commit}`, "-t", `${image}:latest`, ...buildArgs, ...source, ".")
   docker("push", `${image}:${commit}`)
   docker("push", `${image}:latest`)
 }

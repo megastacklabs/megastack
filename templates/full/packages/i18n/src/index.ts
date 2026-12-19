@@ -1,6 +1,7 @@
 import en from "./messages/en.json"
 // @feature i18n
 import ar from "./messages/ar.json"
+import tr from "./messages/tr.json"
 // @end
 import type { Locale } from "./config"
 
@@ -14,6 +15,7 @@ const catalogues: Record<Locale, Messages> = {
   en,
   // @feature i18n
   ar,
+  tr,
   // @end
 }
 

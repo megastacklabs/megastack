@@ -7,3 +7,6 @@ export * from "./product"
 // @feature uploads
 export * from "./media"
 // @end
+// @feature payment
+export * from "./order"
+// @end

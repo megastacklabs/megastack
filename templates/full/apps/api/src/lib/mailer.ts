@@ -2,12 +2,18 @@ import { createMailer, renderLinkEmail } from "@workspace/emails"
 // @feature social
 import { renderCodeEmail } from "@workspace/emails"
 // @end
+// @feature demo
+import { demoMuted } from "./demo"
+// @end
 import { env } from "./env"
 
 const mailer = createMailer(env)
 
 /** The two emails Better Auth asks us to send. The link comes from Better Auth; we only deliver it. */
 export async function sendAuthLink(kind: "verify" | "reset", to: string, url: string) {
+  // @feature demo
+  if (demoMuted(to)) return
+  // @end
   const copy =
     kind === "verify"
       ? {
@@ -30,6 +36,9 @@ export async function sendAuthLink(kind: "verify" | "reset", to: string, url: st
 // @feature social
 /** The code email: the 6 digits come from Better Auth's emailOTP plugin. `minutes` must match the plugin's `expiresIn`. */
 export async function sendAuthCode(to: string, code: string, minutes: number) {
+  // @feature demo
+  if (demoMuted(to)) return
+  // @end
   await mailer.send(
     to,
     await renderCodeEmail({

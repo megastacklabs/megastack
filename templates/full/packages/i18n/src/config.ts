@@ -1,8 +1,9 @@
-/** The languages of the app. English is always there; the "Languages and RTL" feature adds Arabic. */
+/** The languages of the app. English is always there; the "Languages and RTL" feature adds Arabic and Turkish. */
 export const locales = [
   "en",
   // @feature i18n
   "ar",
+  "tr",
   // @end
 ] as const
 export type Locale = (typeof locales)[number]
@@ -23,6 +24,7 @@ export function isRTL(locale: string): boolean {
 export const localeNames: Record<string, string> = {
   en: "English",
   ar: "العربية",
+  tr: "Türkçe",
 }
 
 export function isLocale(value: string): value is Locale {

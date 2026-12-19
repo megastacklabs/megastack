@@ -5,5 +5,5 @@
     // the api imports @workspace/emails, whose templates are .tsx
     "jsx": "react-jsx"
   },
-  "include": ["src/**/*"]
+  "include": ["src/**/*", "test/**/*"]
 }

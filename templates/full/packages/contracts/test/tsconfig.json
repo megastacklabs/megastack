@@ -1,0 +1,7 @@
+{
+  // The tests run in Node, so they get Node's types. The package's own source (tsconfig.json one folder up) does not:
+  // it also runs on the phone and in the browser, where a Node-only call would only fail at run time.
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["../src/**/*", "*.ts"]
+}

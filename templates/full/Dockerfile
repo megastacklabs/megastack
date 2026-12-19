@@ -3,7 +3,8 @@
 # One file, one image per app:
 #   docker build --target web --build-arg NEXT_PUBLIC_API_URL=https://api.example.com -t megastack-web .
 #   docker build --target api -t megastack-api .
-# or all of them, pushed to your registry, with `pnpm release` (deploy/release.mjs). deploy/README.md explains the lot.
+# or all of them, pushed to your registry, with `pnpm release` (deploy/release.mjs), or by GitHub on every push to main
+# (.github/workflows/release.yml). deploy/README.md explains the lot.
 # The migrations must be in the repo first: `pnpm db:generate`, then commit packages/db/drizzle.
 # Every value in .env.example is given to the containers as environment variables when they run (never baked in),
 # except NEXT_PUBLIC_*: the browser's JavaScript carries those, so the web image is BUILT with them.
