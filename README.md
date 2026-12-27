@@ -225,7 +225,7 @@ files, its dependencies, its settings, its words in every language, and its test
 | Docker deploy | `docker` | One Dockerfile, a release script, a GitHub workflow |
 | Mobile app | `mobile` | An Expo app with a native tab bar |
 | Product search | `search` | Suggestions while typing, typo tolerance, ranked full-text search |
-| Demo site | `demo` | A copy of the app that resets itself every hour |
+| Demo site | `demo` | A copy of the app that resets itself every hour; visitors get a 60-minute sign-in by email |
 | Card payments | `payment` | A public shop that takes a card through iyzico's sandbox |
 | Browser tests | `e2e` | Playwright tests that use the real app in a browser |
 
@@ -289,7 +289,6 @@ files, its dependencies, its settings, its words in every language, and its test
   address of the bucket). In production, point them at any S3-compatible service and nothing else changes.
 - **The browser talks to storage directly**, so `S3_ENDPOINT` and `MEDIA_BASE_URL` must be addresses **your browser** can
   open. `localhost` means "the computer running the browser".
-- **Known limit:** when the demo resets, uploaded files stay in storage (only the database rows go).
 
 ### Docker deploy (`docker`)
 
@@ -335,11 +334,12 @@ files, its dependencies, its settings, its words in every language, and its test
 
 ### Demo site (`demo`)
 
-A copy of the app that puts itself back to the start every hour, so people can try it and break nothing.
+A copy of the app that puts itself back to the start every hour, so people can try it and break nothing. Nobody signs
+up: a visitor types their email on the sign-up page (web or phone) and gets a sign-in that works for 60 minutes.
 
 1. Make a database whose name **ends in `_demo`** and point `DATABASE_URL` at it.
 2. Set `DEMO_SITE=true` and a password (8 characters or more) for each shared login: `DEMO_USER_PASSWORD`, and with `roles`
-   `DEMO_ADMIN_PASSWORD`.
+   `DEMO_ADMIN_PASSWORD`. Set `DEMO_OWNER_EMAIL` if you want an email when a visitor asks for a sign-in.
 3. `pnpm db:migrate`, then `pnpm --filter @workspace/api demo-logins` makes the logins (`demo-user@example.com`, and
    `demo-admin@example.com` with `roles`). Start the apps as usual.
 
@@ -349,14 +349,23 @@ What it does:
   in `_demo`. On any other database it does nothing, so a wrong setting cannot wipe real data.
 - **Everything goes except the sign-in tables** (`user`, `session`, `account`, `verification`). A table you add later is
   emptied too. Then `seedDemo()` (`packages/db/src/demo.ts`) puts the sample data back (a few todos; with `search` the 16
-  products). Everybody is signed out.
-- **The shared logins are locked:** their password, email and account cannot be changed or deleted, no email is sent to
-  them, and **sign-up is closed** (the web shows a notice, the API answers 403 `DEMO_SITE`, the phone shows the notice).
+  products). Everybody is signed out. Visitor accounts older than 60 minutes are removed; with `uploads`, the demo
+  accounts' files are deleted from storage.
+- **Visitor sign-ins:** `POST /api/v1/demo/accounts` makes a user (and with `roles` an admin) with invented addresses
+  (`…@visitor.example.com`) and mails them to the visitor, whose own address is not stored. Limits: 5 requests per IP an
+  hour, 3 per email address a day, 50 a day in all (`apps/api/src/routes/demo.ts`). After 60 minutes
+  (`DEMO_ACCOUNT_MINUTES`) the worker signs the account out and removes its password; the account itself goes at the
+  next reset.
+- **Demo accounts are locked:** their password, email and account cannot be changed or deleted, their sessions cannot be
+  listed or ended, no email is sent to them, and **sign-up is closed** (the API answers 403 `DEMO_SITE`).
+- **With `roles`, a demo admin** can only change a role and ban or unban: never a shared login, and a visitor's admin only
+  their own two accounts. **With `social`,** Google sign-in is off.
+- **Not for search engines:** every page says `noindex`.
 - **A "demo" banner** on every page, and while the reset runs the pages say "Back in a minute" and reload by themselves.
 - The worker does the reset: when it starts, then every hour (a Redis key lets one worker do it and stops a restart right
   after a reset from wiping twice). Set the same `DEMO_SITE` on the web, the API and the worker; the web needs Redis too.
-- **Known limits:** uploaded files stay in storage; the wipe is one transaction but the sample data is a second step, so if
-  that fails the demo stays empty until the next reset (the worker log says so).
+- **Known limits:** the wipe is one transaction but the sample data is a second step, so if that fails the demo stays
+  empty until the next reset (the worker log says so).
 
 ### Card payments (`payment`)
 
@@ -497,7 +506,7 @@ apps with its values, and they win over this file.
 | `SMTP_FROM` | always | `"<Name> <no-reply@example.com>"` | The sender |
 | `SMTP_USER`, `SMTP_PASS` | no | not in the file | A login for the mail server. Not in `.env.example`; add them when your mail server needs a login |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | `social` | empty | A provider switches on only when its pair is set |
-| `DEMO_SITE`, `DEMO_USER_PASSWORD`, `DEMO_ADMIN_PASSWORD` | `demo` | `false`, empty | See [Demo site](#demo-site-demo) |
+| `DEMO_SITE`, `DEMO_USER_PASSWORD`, `DEMO_ADMIN_PASSWORD`, `DEMO_OWNER_EMAIL` | `demo` | `false`, empty | See [Demo site](#demo-site-demo) |
 | `IYZICO_API_KEY`, `IYZICO_SECRET_KEY` | `payment` | empty | iyzico **sandbox** keys (`sandbox-...`) |
 | `IYZICO_BASE_URL` | no | empty | Another iyzico address. Empty means the sandbox. Never a live address |
 | `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | `uploads` | RustFS from `compose.yaml` | Any S3-compatible storage |

@@ -1,5 +1,8 @@
 // @feature uploads
 import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3"
+// @feature demo
+import { DeleteObjectCommand } from "@aws-sdk/client-s3"
+// @end
 import sharp from "sharp"
 import { getMedia, markMediaReady } from "@workspace/db/queries/media"
 import type { ImageJob } from "@workspace/queue"
@@ -12,6 +15,16 @@ const s3 = new S3Client({
   forcePathStyle: true,
   credentials: { accessKeyId: env.S3_ACCESS_KEY_ID, secretAccessKey: env.S3_SECRET_ACCESS_KEY },
 })
+
+// @feature demo
+/** Takes stored files away, each by its exact key. One that cannot be removed is logged and the rest go on. */
+export async function removeFiles(keys: string[]) {
+  for (const key of keys)
+    await s3
+      .send(new DeleteObjectCommand({ Bucket: env.S3_BUCKET, Key: key }))
+      .catch((error: Error) => console.error(`[worker] ${key} was not removed:`, error.message))
+}
+// @end
 
 const RUNGS = [160, 400, 800, 1600]
 const MAX_WIDTH = 1920

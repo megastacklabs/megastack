@@ -4,6 +4,10 @@ import * as Linking from "expo-linking"
 import { useRouter } from "expo-router"
 import { useForm } from "react-hook-form"
 import { signUpBody, type SignUpBody } from "@workspace/contracts"
+// @feature demo
+import { DemoAccountForm } from "@/components/demo-account-form"
+import { useDemoSite } from "@/lib/demo"
+// @end
 import { Button, ErrorText, FormField, LinkButton, Screen, Txt } from "@/components/ui"
 import { authClient } from "@/lib/auth-client"
 import { useI18n } from "@/lib/i18n"
@@ -11,6 +15,9 @@ import { useI18n } from "@/lib/i18n"
 export default function SignUp() {
   const { t } = useI18n()
   const router = useRouter()
+  // @feature demo
+  const demo = useDemoSite()
+  // @end
   const [message, setMessage] = useState<string | null>(null)
   // @feature !social
   const [sentTo, setSentTo] = useState<string | null>(null)
@@ -40,6 +47,18 @@ export default function SignUp() {
     setSentTo(values.email)
     // @end
   })
+
+  // @feature demo
+  // Nobody signs up on a demo site: a visitor gets a sign-in by email instead.
+  if (demo) {
+    return (
+      <Screen>
+        <DemoAccountForm />
+        <LinkButton title={t("auth.signUp.signInLink")} onPress={() => router.replace("/sign-in")} />
+      </Screen>
+    )
+  }
+  // @end
 
   // @feature !social
   // A link was emailed. Pressing it confirms the address; then the person signs in here.

@@ -86,10 +86,18 @@ any text may be typed is an `Autocomplete`, which shadcn itself does not have: u
 - **What a visitor sees after a reset is `seedDemo()`.** When you add a page that needs data to look alive, seed it there.
 - **The shared logins are `DEMO_LOGINS`** (`packages/contracts/src/demo.ts`); their passwords come from settings
   (`pnpm --filter @workspace/api demo-logins`), never from code or the seed.
+- **Visitors get their own sign-in by email** (`apps/api/src/routes/demo.ts`), good for `DEMO_ACCOUNT_MINUTES`. The
+  visitor's address is never stored. The route sends mail to an address a stranger typed: keep its limits.
+- **A removed sign-in must leave Redis too** (`forgetSignIns` in `packages/queue/src/demo.ts`): Better Auth reads Redis
+  before the database, so deleting the database rows alone signs nobody out.
 - **What a demo refuses is one function** (`demoBlocks` in `apps/api/src/lib/demo.ts`, used by the `hooks.before` in
   `lib/auth.ts`). A new Better Auth route that changes a password, an email address or an account goes in
   `DEMO_LOCKED_PATHS` and gets a line in `apps/api/test/demo.test.ts`.
-- The worker schedules the reset (`apps/worker/src/index.ts`); the Redis key `demo-reset` makes one worker do it, and
+<!-- @feature roles -->
+- **A demo admin's changes are an allowed list** (`ADMIN_CHANGES` in the same file): a new admin route is refused until
+  it is added, and a visitor's admin acts on their own two accounts only.
+<!-- @end -->
+- The worker schedules the reset (`apps/worker/src/demo.ts`); the Redis key `demo-reset` makes one worker do it, and
   `demo-resetting` is what the web's `proxy.ts` reads to show `/back-soon`. Test it by hand: delete `demo-reset`,
   restart the worker.
 <!-- @end -->

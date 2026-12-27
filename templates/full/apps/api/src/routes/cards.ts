@@ -1,7 +1,8 @@
 import { Hono } from "hono"
 import { cardInfoRequest, ErrorCode } from "@workspace/contracts"
 import { IyzicoUnreachable } from "@workspace/payments"
-import { gateway, underLimit } from "../lib/payments"
+import { gateway } from "../lib/payments"
+import { underLimit } from "../lib/redis"
 import { validate } from "../lib/validate"
 import { sessionMiddleware, signedIn, type SessionVars } from "../middleware/session"
 

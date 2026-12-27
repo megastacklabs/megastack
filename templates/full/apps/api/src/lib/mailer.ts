@@ -3,6 +3,7 @@ import { createMailer, renderLinkEmail } from "@workspace/emails"
 import { renderCodeEmail } from "@workspace/emails"
 // @end
 // @feature demo
+import { renderDemoAccounts, type DemoAccountsInput } from "@workspace/emails"
 import { demoMuted } from "./demo"
 // @end
 import { env } from "./env"
@@ -50,5 +51,25 @@ export async function sendAuthCode(to: string, code: string, minutes: number) {
       ignore: "If you did not sign up, you can ignore this email.",
     })
   )
+}
+// @end
+
+// @feature demo
+/** The sign-ins a demo visitor asked for, in the language they were reading. */
+export async function sendDemoAccounts(to: string, input: DemoAccountsInput) {
+  await mailer.send(to, await renderDemoAccounts(input))
+}
+
+/** Tells the demo's owner that somebody asked. */
+export async function sendDemoNotice(owner: string, visitor: string) {
+  const note = {
+    subject: "Someone asked for your demo",
+    heading: "Someone asked for your demo",
+    body: `${visitor} asked for a demo sign-in.`,
+    button: "Open the demo",
+    url: env.WEB_URL,
+    ignore: "It was sent to them. You do not have to do anything.",
+  }
+  await mailer.send(owner, await renderLinkEmail(note))
 }
 // @end

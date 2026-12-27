@@ -53,7 +53,8 @@
     "BANK_CHECK_FAILED": "The bank's check was not completed, so nothing was charged. Try again.",
     "PAYMENT_UNAVAILABLE": "Payment is not available right now. Are your iyzico sandbox keys in .env? If they are, try again in a few minutes.",
     "RATE_LIMITED": "Too many tries in a short time. Wait a few minutes and try again.",
-    "WRONG_STEP": "This order has already moved on. Look at the page again."
+    "WRONG_STEP": "This order has already moved on. Look at the page again.",
+    "MAIL_FAILED": "We could not send the email. Try again."
   },
   "auth": {
     "signIn": {
@@ -79,7 +80,7 @@
       "haveAccount": "Already have an account?",
       "signInLink": "Sign in",
       "failed": "We could not create the account. Try again.",
-      "demoSite": "Sign-up is closed on this demo. Use the demo login you were given.",
+      "demoSite": "Sign-up is closed on this demo. Ask for a demo sign-in by email instead.",
       "checkEmailTitle": "Check your email",
       "checkEmailLink": "We sent a link to {email}. Press it to confirm your address and sign in."
     },
@@ -124,6 +125,15 @@
     "backSoon": {
       "title": "Back in a minute",
       "text": "The demo is putting its data back to the start. This page reloads by itself."
+    },
+    "form": {
+      "title": "Get a demo sign-in",
+      "intro": "Type your email. We send you a sign-in that works for {minutes} minutes.",
+      "email": "Your email",
+      "submit": "Send it to me",
+      "sending": "Sending…",
+      "sent": "Check your inbox. If the email is not there, look in the spam folder.",
+      "notice": "We do not save your email address."
     }
   },
   "dashboard": {

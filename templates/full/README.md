@@ -100,7 +100,7 @@ writing them are in `AGENTS.md`.
 | `scripts/deploy.test.mjs` | the GitHub release workflow and `deploy/release.mjs` agree on the apps and the registry (no Docker needed) |
 <!-- @end -->
 <!-- @feature demo -->
-| `packages/*/test/demo.test.ts`, `apps/api/test/demo.test.ts` | the demo site: both locks, what the reset keeps and removes, sign-up closed, the shared logins locked |
+| `packages/*/test/demo.test.ts`, `apps/api/test/demo.test.ts` | the demo site: both locks, what the reset keeps and removes, sign-up closed, demo accounts locked, the emailed sign-in and its time limit |
 <!-- @end -->
 <!-- @feature i18n -->
 | `packages/i18n` | every language has the same messages as English |
@@ -186,7 +186,8 @@ For storage, set the `S3_*` settings and `MEDIA_BASE_URL`: both addresses must b
 <!-- @feature demo -->
 ## Demo site
 
-A copy of the app that puts itself back to the start every hour, so people can try it and break nothing.
+A copy of the app that puts itself back to the start every hour, so people can try it and break nothing. Nobody signs
+up: a visitor types their email on the sign-up page and gets a sign-in that works for 60 minutes.
 
 1. Make a database whose name ends in `_demo` and point `DATABASE_URL` at it.
 2. Set `DEMO_SITE=true` and a password (8 characters or more) for each shared login:
@@ -199,6 +200,7 @@ A copy of the app that puts itself back to the start every hour, so people can t
 <!-- @end -->
 
 3. `pnpm db:migrate`, then `pnpm --filter @workspace/api demo-logins` makes the logins. Start the apps as usual.
+4. Optional: set `DEMO_OWNER_EMAIL` to get an email when a visitor asks for a sign-in.
 
 The worker does the reset: when it starts, then every hour. What the demo does:
 
@@ -210,14 +212,27 @@ The worker does the reset: when it starts, then every hour. What the demo does:
   The 16 sample products come back too.
 <!-- @end -->
   Everybody is signed out.
-- **The shared logins** (the table above): their password, email and account cannot be changed or deleted, no email is
-  sent to them, and sign-up is closed (the web shows a notice, the API answers 403 `DEMO_SITE`, the phone shows the
-  notice too).
+- **Visitor sign-ins:** invented addresses (`…@visitor.example.com`), mailed to the visitor, whose own address is not
+  stored. Limits: 5 requests per IP an hour, 3 per email address a day, 50 a day in all
+  (`apps/api/src/routes/demo.ts`). After 60 minutes the worker signs the account out and removes its password.
+- **Demo accounts** (shared and visitor): their password, email and account cannot be changed or deleted, their sessions
+  cannot be listed or ended, no email is sent to them, and sign-up is closed (the API answers 403 `DEMO_SITE`).
+<!-- @feature roles -->
+- **A demo admin** can only change a role and ban or unban: never a shared login, and a visitor's admin only their own
+  two accounts.
+<!-- @end -->
+<!-- @feature social -->
+- **Google sign-in is off**, and its button is not drawn.
+<!-- @end -->
+<!-- @feature uploads -->
+- **Files** the demo accounts uploaded are deleted from storage at each reset.
+<!-- @end -->
+- **Not for search engines:** every page says `noindex`.
 - **A "demo" banner** on every page, and while the reset runs the pages say "Back in a minute" and reload by themselves.
 - Set the same `DEMO_SITE` on the web, the API and the worker. The web needs Redis too (it asks if a reset is running).
 
-Known limits: uploaded files stay in storage (only the database rows go); the wipe is one transaction but the sample
-data is a second step, so if that fails the demo stays empty until the next reset (the worker log says so).
+Known limits: the wipe is one transaction but the sample data is a second step, so if that fails the demo stays empty
+until the next reset (the worker log says so).
 <!-- @end -->
 
 <!-- @feature payment -->

@@ -22,7 +22,7 @@ proceed = createIntlMiddleware(routing)
  * Next 16's `proxy` (the old middleware). An optimistic first gate: no session COOKIE means no dashboard,
  * without a network call. The real check is `requireSession()` in the dashboard layout, which asks the API.
  */
-export async function proxy(request: NextRequest) {
+async function route(request: NextRequest) {
   const prefix = request.nextUrl.pathname.match(LOCALE_PREFIX)?.[0] ?? ""
   const path = request.nextUrl.pathname.slice(prefix.length) || "/"
 
@@ -49,6 +49,15 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url)
   }
   return proceed(request)
+}
+
+export async function proxy(request: NextRequest) {
+  const response = await route(request)
+  // @feature demo
+  // A demo must not show up in search results.
+  if (process.env.DEMO_SITE === "true") response.headers.set("X-Robots-Tag", "noindex")
+  // @end
+  return response
 }
 
 // Every page, but not the API, Next's own files or anything with a file extension.

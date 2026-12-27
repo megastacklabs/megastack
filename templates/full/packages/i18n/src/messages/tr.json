@@ -53,7 +53,8 @@
     "BANK_CHECK_FAILED": "Banka doğrulaması tamamlanmadı, bu yüzden ücret alınmadı. Tekrar deneyin.",
     "PAYMENT_UNAVAILABLE": "Ödeme şu anda yapılamıyor. iyzico deneme anahtarlarınız .env dosyasında mı? Öyleyse birkaç dakika sonra yeniden deneyin.",
     "RATE_LIMITED": "Kısa sürede çok fazla deneme. Birkaç dakika bekleyip tekrar deneyin.",
-    "WRONG_STEP": "Bu sipariş başka bir aşamaya geçti. Sayfaya tekrar bakın."
+    "WRONG_STEP": "Bu sipariş başka bir aşamaya geçti. Sayfaya tekrar bakın.",
+    "MAIL_FAILED": "E-posta gönderilemedi. Tekrar deneyin."
   },
   "auth": {
     "signIn": {
@@ -79,7 +80,7 @@
       "haveAccount": "Zaten hesabınız var mı?",
       "signInLink": "Giriş yap",
       "failed": "Hesap oluşturulamadı. Tekrar deneyin.",
-      "demoSite": "Bu demoda kayıt kapalı. Size verilen demo girişini kullanın.",
+      "demoSite": "Bu demoda kayıt kapalı. Bunun yerine e-posta ile demo girişi isteyin.",
       "checkEmailTitle": "E-postanızı kontrol edin",
       "checkEmailLink": "{email} adresine bir bağlantı gönderdik. Adresinizi onaylamak ve giriş yapmak için bağlantıya basın."
     },
@@ -124,6 +125,15 @@
     "backSoon": {
       "title": "Birazdan döneceğiz",
       "text": "Demo, verilerini başlangıca döndürüyor. Bu sayfa kendiliğinden yenilenir."
+    },
+    "form": {
+      "title": "Demo girişi alın",
+      "intro": "E-postanızı yazın. Size {minutes} dakika çalışan bir giriş gönderelim.",
+      "email": "E-postanız",
+      "submit": "Bana gönder",
+      "sending": "Gönderiliyor…",
+      "sent": "Gelen kutunuza bakın. E-posta orada yoksa spam klasörüne bakın.",
+      "notice": "E-posta adresinizi kaydetmiyoruz."
     }
   },
   "dashboard": {

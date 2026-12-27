@@ -1,3 +1,5 @@
+import * as z from "zod"
+
 /**
  * The demo site's hourly reset wipes the database, so it has TWO locks and both must be open: the `DEMO_SITE` switch
  * (off unless it is exactly "true") and a database whose name ends with `_demo`. A real site has neither, and a wrong
@@ -25,3 +27,22 @@ export const DEMO_LOGINS: { email: string; name: string; role: string }[] = [
 
 export const isDemoLogin = (email: unknown) =>
   typeof email === "string" && [DEMO_USER_EMAIL, DEMO_ADMIN_EMAIL].includes(email.trim().toLowerCase())
+
+/**
+ * Accounts made when a visitor asks (`POST /api/v1/demo/accounts`): an invented address on this domain, so the visitor's
+ * own is stored nowhere (`example.com` is reserved: no mail can reach anyone there).
+ */
+export const DEMO_VISITOR_DOMAIN = "@visitor.example.com"
+/** How long such a sign-in works. */
+export const DEMO_ACCOUNT_MINUTES = 60
+export const isDemoVisitor = (email: unknown) => typeof email === "string" && email.trim().toLowerCase().endsWith(DEMO_VISITOR_DOMAIN)
+
+/** An account of the demo itself, shared or made on request: it gets no email and cannot change its way in. */
+export const isDemoAccount = (email: unknown) => isDemoLogin(email) || isDemoVisitor(email)
+
+/** What a visitor types: where to send the sign-in, and in which language. */
+export const demoAccountInput = z.object({
+  email: z.string().trim().toLowerCase().pipe(z.email("EMAIL_INVALID").max(254, "EMAIL_INVALID")),
+  locale: z.enum(["en", "ar", "tr"]),
+})
+export type DemoAccountInput = z.infer<typeof demoAccountInput>

@@ -5,6 +5,12 @@ export const ErrorCode = {
   FORBIDDEN: "FORBIDDEN",
   NOT_FOUND: "NOT_FOUND",
   UNKNOWN: "UNKNOWN",
+  /** Too many tries in a short time. */
+  RATE_LIMITED: "RATE_LIMITED",
+  // @feature demo
+  /** The email with the demo sign-in could not be sent. */
+  MAIL_FAILED: "MAIL_FAILED",
+  // @end
   // @feature payment
   /** The order is paid, failed or expired, or not the person's: press Pay again for a new one. */
   ORDER_CLOSED: "ORDER_CLOSED",
@@ -20,8 +26,6 @@ export const ErrorCode = {
   BANK_CHECK_FAILED: "BANK_CHECK_FAILED",
   /** The payment company did not answer, or no keys are set. */
   PAYMENT_UNAVAILABLE: "PAYMENT_UNAVAILABLE",
-  /** Too many tries in a short time. */
-  RATE_LIMITED: "RATE_LIMITED",
   /** The order is not at the step this button moves it from (someone else was quicker). */
   WRONG_STEP: "WRONG_STEP",
   // @end

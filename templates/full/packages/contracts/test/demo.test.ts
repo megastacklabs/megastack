@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { DEMO_ADMIN_EMAIL, DEMO_USER_EMAIL, demoResetAllowed, isDemoLogin } from "../src/demo"
+import { DEMO_ADMIN_EMAIL, DEMO_USER_EMAIL, demoAccountInput, demoResetAllowed, isDemoAccount, isDemoLogin, isDemoVisitor } from "../src/demo"
 
 test("the reset needs the switch to be exactly \"true\"", () => {
   const url = "postgresql://postgres:postgres@127.0.0.1:5432/shop_demo"
@@ -25,6 +25,19 @@ test("the name is read from the path, not from a password, a host or the options
   assert.equal(demoSite("postgresql://u:p%40ss@host:5432/shop_demo?sslmode=require"), true, "options after a good name")
   assert.equal(demoSite(""), false)
   assert.equal(demoSite("not a url"), false)
+})
+
+test("a visitor's account is told apart from everyone else's", () => {
+  assert.equal(isDemoVisitor(" User-4F2A@Visitor.Example.com "), true)
+  for (const other of [DEMO_USER_EMAIL, "sam@example.com", "visitor.example.com", null]) assert.equal(isDemoVisitor(other), false, String(other))
+  assert.equal(isDemoAccount(DEMO_USER_EMAIL), true)
+  assert.equal(isDemoAccount("sam@example.com"), false)
+})
+
+test("the address a visitor types is tidied, and a bad one is refused", () => {
+  assert.equal(demoAccountInput.parse({ email: " Sam@Example.com ", locale: "ar" }).email, "sam@example.com")
+  assert.equal(demoAccountInput.safeParse({ email: "sam", locale: "en" }).success, false)
+  assert.equal(demoAccountInput.safeParse({ email: "sam@example.com", locale: "../x" }).success, false)
 })
 
 test("the two shared logins are recognised however they are typed", () => {

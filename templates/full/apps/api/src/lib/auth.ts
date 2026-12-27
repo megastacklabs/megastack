@@ -16,8 +16,12 @@ import { db, schema } from "@workspace/db"
 import { emailOTP } from "better-auth/plugins"
 // @end
 import { CLIENT_IP_HEADER } from "./client-ip"
+import { sharedCookieDomain } from "./cookie-domain"
 // @feature demo
 import { DEMO_LOCKED_PATHS, demoBlocks } from "./demo"
+// @feature roles
+import { demoSite } from "./demo"
+// @end
 // @end
 import { env } from "./env"
 import { redis } from "./redis"
@@ -36,12 +40,8 @@ emailCodes = true
 const CODE_MINUTES = 10
 // @end
 
-/**
- * The web app and the API are two hosts (app.example.com, api.example.com): in production the session
- * cookie is issued for the parent domain. Locally both run on localhost, and cookies ignore ports.
- */
-const webHost = new URL(env.WEB_URL).hostname
-const sharedCookieDomain = webHost === "localhost" || webHost === "127.0.0.1" ? undefined : webHost
+// The web app and the API are two hosts in production. Locally both run on localhost, and cookies ignore ports.
+const cookieDomain = sharedCookieDomain(env.WEB_URL, env.API_URL)
 
 export const auth = betterAuth({
   appName: "Megastack",
@@ -105,18 +105,32 @@ export const auth = betterAuth({
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
       // Only the routes that change a person's way in need to know WHO (the session's person, or the one named in the body).
-      const body = ctx.body as { email?: unknown } | undefined
-      const who = DEMO_LOCKED_PATHS.has(ctx.path)
-        ? ((await getSessionFromCtx(ctx as Parameters<typeof getSessionFromCtx>[0]).catch(() => null))?.user.email ?? body?.email)
-        : undefined
-      if (demoBlocks(ctx.path, who)) throw new APIError("FORBIDDEN", { code: "DEMO_SITE", message: "This is a demo site." })
+      const body = ctx.body as { email?: unknown; userId?: unknown } | undefined
+      const signedIn = async () => (await getSessionFromCtx(ctx as Parameters<typeof getSessionFromCtx>[0]).catch(() => null))?.user.email
+      let who: unknown = DEMO_LOCKED_PATHS.has(ctx.path) ? ((await signedIn()) ?? body?.email) : undefined
+      // @feature roles
+      // ...and an admin route about the person it acts on, and who is asking
+      let actor: unknown
+      if (demoSite() && ctx.path.startsWith("/admin/") && typeof body?.userId === "string") {
+        who = (await ctx.context.internalAdapter.findUserById(body.userId))?.email
+        actor = await signedIn()
+      }
+      // @end
+      const blocked = demoBlocks(
+        ctx.path,
+        who,
+        // @feature roles
+        actor
+        // @end
+      )
+      if (blocked) throw new APIError("FORBIDDEN", { code: "DEMO_SITE", message: "This is a demo site." })
     }),
   },
   // @end
 
   session: { storeSessionInDatabase: true },
   advanced: {
-    ...(sharedCookieDomain ? { crossSubDomainCookies: { enabled: true, domain: sharedCookieDomain } } : {}),
+    ...(cookieDomain ? { crossSubDomainCookies: { enabled: true, domain: cookieDomain } } : {}),
     // The visitor's real address for the rate limits, worked out by app.ts (lib/client-ip.ts).
     ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] },
   },

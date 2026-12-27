@@ -32,6 +32,14 @@ docker build --target worker -t megastack-worker .
 - **Commit your migrations first.** The api image carries `packages/db/drizzle`; run `pnpm db:generate` and commit
   the result before you build.
 
+## Domain names
+
+**Name the API `api.` + the website's name:** `shop.example.com` and `api.shop.example.com`. Set `WEB_URL` and `API_URL`
+to those addresses.
+
+The sign-in cookie is set for the part the two names share (`apps/api/src/lib/cookie-domain.ts`), and every host under
+that part receives it. Two names that share nothing (`example.com` and `api.other.com`) cannot sign anyone in.
+
 ## entrypoint.mjs
 
 ```

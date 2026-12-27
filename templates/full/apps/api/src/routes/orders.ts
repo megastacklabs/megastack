@@ -6,7 +6,8 @@ import { addPayment, failOrder, orderToPay, paymentState } from "@workspace/db/q
 import { IyzicoUnreachable } from "@workspace/payments"
 import { clientIp } from "../lib/client-ip"
 import { env } from "../lib/env"
-import { gateway, underLimit } from "../lib/payments"
+import { gateway } from "../lib/payments"
+import { underLimit } from "../lib/redis"
 import { validate } from "../lib/validate"
 import { sessionMiddleware, signedIn, type SessionVars } from "../middleware/session"
 

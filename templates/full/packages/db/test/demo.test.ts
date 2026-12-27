@@ -1,8 +1,8 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
-import { eq, inArray, sql } from "drizzle-orm"
-import { DEMO_LOGINS, DEMO_USER_EMAIL } from "@workspace/contracts"
+import { eq, inArray, like, sql } from "drizzle-orm"
+import { DEMO_ACCOUNT_MINUTES, DEMO_LOGINS, DEMO_USER_EMAIL, DEMO_VISITOR_DOMAIN } from "@workspace/contracts"
 // @feature roles
 import { DEMO_ADMIN_EMAIL } from "@workspace/contracts"
 // @end
@@ -12,7 +12,10 @@ import { todo } from "../src/schema/todo"
 // @feature search
 import { product } from "../src/schema/product"
 // @end
-import { resetDemo, saveDemoLogin, seedDemo } from "../src/demo"
+// @feature uploads
+import { media } from "../src/schema/media"
+// @end
+import { endExpiredDemoAccounts, resetDemo, saveDemoLogin, seedDemo, type SignedOut } from "../src/demo"
 import { makeUser } from "./helpers"
 
 /** The two locks, open. The reset empties the database this process is connected to (the test one); the lock only says "yes". */
@@ -126,7 +129,49 @@ test("the real sample data: todos for the demo user, and the sample products wit
   await resetDemo(nothing, open) // so that the search test, which uses the same product codes, starts empty
 })
 
+/** A visitor's account made `minutes` ago, signed in. */
+async function visitorAccount(tag: string, minutes: number) {
+  const id = await saveDemoLogin({ email: `user-${tag}${DEMO_VISITOR_DOMAIN}`, name: "Demo visitor", role: "user" }, "not-a-real-hash")
+  await db.update(user).set({ createdAt: new Date(Date.now() - minutes * 60_000) }).where(eq(user.id, id))
+  await db.insert(session).values({ id: randomUUID(), token: `token-${tag}`, userId: id, expiresAt: new Date(Date.now() + 3_600_000) })
+  return id
+}
+const passwordsOf = async (userId: string) => (await db.select().from(account).where(eq(account.userId, userId))).length
+
+test("a visitor's sign-in ends after its time, not before, and only on a demo site", async () => {
+  const old = await visitorAccount("old", DEMO_ACCOUNT_MINUTES + 1)
+  const young = await visitorAccount("young", DEMO_ACCOUNT_MINUTES - 1)
+  assert.deepEqual(await endExpiredDemoAccounts({ ...open, demoSite: "false" }), [])
+  assert.equal(await passwordsOf(old), 1)
+
+  assert.deepEqual(await endExpiredDemoAccounts(open), [{ userId: old, token: "token-old" }])
+  assert.equal(await passwordsOf(old), 0, "no way back in")
+  assert.equal(await passwordsOf(young), 1)
+
+  let signedOut: SignedOut = []
+  await resetDemo(async (gone) => void (signedOut = gone.signedOut), open)
+  const left = await emails()
+  assert.ok(left.includes(`user-young${DEMO_VISITOR_DOMAIN}`), "time left: the account stays")
+  assert.ok(!left.includes(`user-old${DEMO_VISITOR_DOMAIN}`), "time up: the account goes")
+  assert.ok(signedOut.some((gone) => gone.userId === young && gone.token === "token-young"), "the caller is told who was signed out")
+})
+
+// @feature uploads
+test("the reset names the stored files of the demo accounts' photos, and nobody else's", async () => {
+  const mine = await visitorAccount("photo", 1)
+  const seller = await makeUser("Sample seller")
+  const photo = async (userId: string, originalKey: string) =>
+    (await db.insert(media).values({ userId, name: "p.jpg", originalKey, status: "ready", sizes: [160, 400] }).returning({ id: media.id }))[0]!.id
+  const id = await photo(mine, "uploads/a/original")
+  await photo(seller, "uploads/b/original")
+  let files: string[] = []
+  await resetDemo(async (gone) => void (files = gone.files), open)
+  assert.deepEqual(files.sort(), [`images/${id}/w160.webp`, `images/${id}/w400.webp`, "uploads/a/original"])
+})
+// @end
+
 test("it leaves the database empty for the next file", async () => {
+  await db.delete(user).where(like(user.email, `%${DEMO_VISITOR_DOMAIN}`))
   await resetDemo(nothing, open)
   assert.equal((await db.select().from(todo)).length, 0)
 })

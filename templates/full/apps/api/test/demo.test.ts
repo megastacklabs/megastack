@@ -1,8 +1,10 @@
 import test, { after } from "node:test"
 import assert from "node:assert/strict"
 import { randomInt, randomUUID } from "node:crypto"
-import { DEMO_USER_EMAIL } from "@workspace/contracts"
+import { DEMO_ACCOUNT_MINUTES, DEMO_USER_EMAIL } from "@workspace/contracts"
 import { db, schema } from "@workspace/db"
+import { endExpiredDemoAccounts, resetDemo } from "@workspace/db/demo"
+import { forgetSignIns } from "@workspace/queue/demo"
 import { app } from "../src/app"
 import { auth } from "../src/lib/auth"
 import { demoBlocks, demoMuted } from "../src/lib/demo"
@@ -77,6 +79,10 @@ test("signed in as a shared login: sign-in works, changing the way in does not",
   assert.equal((await change("/change-password", { currentPassword: "x", newPassword: "another-long-password" })).status, 403)
   assert.equal((await change("/delete-user", {})).status, 403)
   assert.equal((await change("/change-email", { newEmail: "new@example.com" })).status, 403)
+  // other people use this login too: their sessions are not this visitor's to see or end
+  assert.equal((await change("/revoke-sessions", {})).status, 403)
+  const list = await withSwitch("true", () => app.request("/api/auth/list-sessions", { headers: { cookie } }, connection()))
+  assert.equal(list.status, 403)
 })
 
 test("signed in as anyone else, the same routes are not locked", async () => {
@@ -97,6 +103,70 @@ test("which requests the demo switch blocks", async () => {
     assert.equal(demoBlocks("/sign-up/email", "anyone@example.com"), false)
     assert.equal(demoBlocks("/change-password", DEMO_USER_EMAIL), false)
   })
+})
+
+// @feature roles
+test("a demo admin changes roles and bans on their own visit only, and nothing else", async () => {
+  await withSwitch("true", () => {
+    const admin = "admin-aaaa@visitor.example.com"
+    assert.equal(demoBlocks("/admin/list-users", undefined, admin), false)
+    assert.equal(demoBlocks("/admin/set-role", "user-aaaa@visitor.example.com", admin), false)
+    assert.equal(demoBlocks("/admin/ban-user", "user-bbbb@visitor.example.com", admin), true, "another visitor")
+    assert.equal(demoBlocks("/admin/ban-user", "owner@example.com", admin), true, "somebody who is not a visitor")
+    assert.equal(demoBlocks("/admin/ban-user", DEMO_USER_EMAIL, admin), true, "a shared login")
+    assert.equal(demoBlocks("/admin/create-user", undefined, admin), true)
+    assert.equal(demoBlocks("/admin/set-user-password", "user-aaaa@visitor.example.com", admin), true)
+  })
+})
+// @end
+
+/** The text of the newest email to `to`, from Mailpit (compose.yaml). */
+async function mailTo(to: string) {
+  const found = (await (await fetch(`http://127.0.0.1:8025/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`)).json()) as { messages: { ID: string }[] }
+  assert.ok(found.messages[0], `an email for ${to}`)
+  return ((await (await fetch(`http://127.0.0.1:8025/api/v1/message/${found.messages[0].ID}`)).json()) as { Text: string }).Text
+}
+
+test("a visitor asks for a sign-in, gets it by email, and it works until its time is up", async () => {
+  await redis.del("demo-account:all")
+  const asker = `${randomUUID()}@example.com`
+  const ask = (value: "true" | undefined) =>
+    withSwitch(value, () =>
+      app.request("/api/v1/demo/accounts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: asker, locale: "en" }) }, connection())
+    )
+  assert.equal((await ask(undefined)).status, 404, "not on a normal site")
+  assert.equal((await ask("true")).status, 200)
+
+  const text = await mailTo(asker)
+  const email = /user-[0-9a-f]+@visitor\.example\.com/.exec(text)![0]
+  const password = /Password: (\S+)/.exec(text)![1]!
+  const signIn = () => withSwitch("true", () => post("/sign-in/email", { email, password }))
+  const signedIn = await signIn()
+  assert.equal(signedIn.status, 200)
+  const cookie = signedIn.headers.getSetCookie().map((part) => part.split(";")[0]).join("; ")
+  const who = () => auth.api.getSession({ headers: new Headers({ cookie }) })
+  assert.ok(await who())
+  const everyone = await db.select({ email: schema.user.email }).from(schema.user)
+  assert.ok(!everyone.some((row) => row.email === asker), "the visitor's own address is not stored")
+
+  // its time runs out
+  await db.update(schema.user).set({ createdAt: new Date(Date.now() - (DEMO_ACCOUNT_MINUTES + 1) * 60_000) })
+  await forgetSignIns(redis, await endExpiredDemoAccounts({ demoSite: "true", databaseUrl: "postgresql://x:x@localhost/x_demo" }))
+  assert.equal(await who(), null, "signed out")
+  assert.equal((await signIn()).status, 401, "the password no longer works")
+
+  // three a day for one address, and this was the first
+  assert.equal((await ask("true")).status, 200)
+  assert.equal((await ask("true")).status, 200)
+  assert.equal((await ask("true")).status, 429)
+})
+
+test("after the reset, a removed account is not signed in any more", async () => {
+  const cookie = await signedInAs(`${randomUUID()}@example.com`)
+  const who = () => auth.api.getSession({ headers: new Headers({ cookie }) })
+  assert.ok(await who())
+  await resetDemo((gone) => forgetSignIns(redis, gone.signedOut), { demoSite: "true", databaseUrl: "postgresql://x:x@localhost/x_demo" })
+  assert.equal(await who(), null)
 })
 
 test("no email goes to a shared login on a demo site, and everyone else is mailed", async () => {

@@ -25,6 +25,10 @@ const envSchema = z.object({
   // the sandbox when unset, so a forgotten line can never move real money
   IYZICO_BASE_URL: z.preprocess((v) => (v === "" ? undefined : v), z.url().optional()),
   // @end
+  // @feature demo
+  // Told by email when a visitor asks for a demo sign-in. Unset: nobody is.
+  DEMO_OWNER_EMAIL: z.preprocess((v) => (v === "" ? undefined : v), z.email().optional()),
+  // @end
   ...smtpEnv.shape,
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
 })
