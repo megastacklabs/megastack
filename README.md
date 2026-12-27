@@ -44,7 +44,7 @@ when something goes wrong.
 - [Working on create-megastack itself](#working-on-create-megastack-itself)
 - [Troubleshooting](#troubleshooting)
 - [Questions](#questions)
-- [What is new since 0.2.1](#what-is-new-since-021)
+- [What is new in 0.4.0](#what-is-new-in-040)
 - [License](#license)
 
 ## Quick start
@@ -855,19 +855,14 @@ Yes: on the iPhone simulator (iOS 27) in Expo Go and in a development build, and
 **Where do I report a problem?**
 Open an issue at https://github.com/megastacklabs/megastack/issues with the command you ran (including the options) and the error.
 
-## What is new since 0.2.1
+## What is new in 0.4.0
 
-- **Turkish is built in** (English, Arabic and Turkish), with a check that every language has the same keys and placeholders.
-- **Tests come with every project** (`pnpm test`): the shared rules, every database query, the API app, the languages, the
-  phone's plurals. They build their own database from your migrations.
-- **`demo` feature:** a copy of the app that resets itself every hour, safe on two locks.
-- **`pnpm first-run`** and a "continue on another computer" guide. Every new project also gets its own random sign-in secret.
-- **A GitHub release workflow** with `docker`: images built and pushed on every push to `main`.
-- **`payment` feature:** a public shop that takes a card through iyzico's sandbox, with our own card form, 3D Secure, a webhook
-  that only asks iyzico, whole refunds, a worker that settles what got lost, and tests against a fake iyzico.
-- **`e2e` feature:** Playwright browser tests, `pnpm test:e2e`.
-- **For maintainers:** `pnpm matrix` has fourteen combinations, `--tests` and `--e2e`; `pnpm check` now also guards that a
-  feature left out leaves no trace.
+- **`demo`: visitors get their own sign-in by email** (a user, and an admin with `roles`) that works for 60 minutes. No
+  search engine lists the site, and with `uploads` the reset deletes the demo accounts' files.
+- **Fixed in `demo`:** the hourly reset left removed accounts signed in, and people sharing a demo login could list and end
+  each other's sessions.
+- **Fixed:** sign-in failed when the web app and the API were on two subdomains (`app.example.com` and
+  `api.example.com`).
 
 ## License
 
